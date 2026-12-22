@@ -193,6 +193,93 @@ function initCycles() {
             whenVisible(scene, () => window.setInterval(show, 2200));
     }
 }
+/** The statement lights up word by word as it scrolls through the window. */
+function initScrollWords(paragraph) {
+    if (reducedMotion)
+        return;
+    const words = [];
+    const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode())
+        textNodes.push(walker.currentNode);
+    for (const node of textNodes) {
+        const fragment = document.createDocumentFragment();
+        for (const part of node.data.split(/(\s+)/)) {
+            if (!part.trim()) {
+                fragment.append(part);
+                continue;
+            }
+            const word = document.createElement("span");
+            word.className = "h-word";
+            word.textContent = part;
+            fragment.append(word);
+            words.push(word);
+        }
+        node.replaceWith(fragment);
+    }
+    let frame = 0;
+    const update = () => {
+        frame = 0;
+        const rect = paragraph.getBoundingClientRect();
+        const start = window.innerHeight * 0.88;
+        const end = window.innerHeight * 0.45;
+        const progress = (start - rect.top) / (start - end + rect.height / 2);
+        const lit = Math.round(progress * words.length);
+        words.forEach((word, index) => word.classList.toggle("is-lit", index < lit));
+    };
+    const schedule = () => {
+        if (!frame)
+            frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+}
+/** Repeats a scene, but only starts a round while it is on screen. */
+function repeatWhileVisible(scene, round) {
+    if (reducedMotion)
+        return;
+    const run = async () => {
+        await round();
+        whenVisible(scene, () => void run(), 0.4);
+    };
+    whenVisible(scene, () => void run(), 0.4);
+}
+/** The Problems panel: press the suggested fix and the build succeeds. */
+function initFixScene(scene) {
+    const button = scene.querySelector("[data-fix-button]");
+    repeatWhileVisible(scene, async () => {
+        await wait(2600);
+        button?.classList.add("is-pressed");
+        await wait(450);
+        button?.classList.remove("is-pressed");
+        scene.classList.add("is-after");
+        await wait(3600);
+        scene.classList.remove("is-after");
+    });
+}
+/** The rebuttal: the answer is typed, then its comment counts as answered. */
+function initReplyScene(scene) {
+    const reply = scene.querySelector("[data-reply]");
+    const text = reply?.textContent;
+    if (!reply || !text || reducedMotion)
+        return;
+    // The untyped rest stays in place, invisible, so the layout never moves.
+    const rest = document.createElement("span");
+    rest.className = "h-untyped";
+    reply.parentElement?.append(rest);
+    repeatWhileVisible(scene, async () => {
+        for (let length = 0; length <= text.length; length += 1) {
+            reply.textContent = text.slice(0, length);
+            rest.textContent = text.slice(length);
+            await wait(18 + Math.random() * 22);
+        }
+        await wait(500);
+        scene.classList.add("is-after");
+        await wait(4200);
+        scene.classList.remove("is-after");
+    });
+}
 async function runAiScene(scene) {
     if (reducedMotion) {
         scene.classList.add("is-proposed");
@@ -320,6 +407,15 @@ function initHome() {
     const heroWindow = document.querySelector(".h-window");
     if (heroWindow)
         void runHeroWindow(heroWindow);
+    const statement = document.querySelector("[data-scroll-words]");
+    if (statement)
+        initScrollWords(statement);
+    const fixScene = document.querySelector("[data-fix-scene]");
+    if (fixScene)
+        initFixScene(fixScene);
+    const replyScene = document.querySelector("[data-reply-scene]");
+    if (replyScene)
+        initReplyScene(replyScene);
     const aiScene = document.querySelector(".h-ai");
     if (aiScene)
         whenVisible(aiScene, () => void runAiScene(aiScene), 0.4);

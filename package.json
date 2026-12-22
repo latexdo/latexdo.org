@@ -8,6 +8,7 @@
     "build": "npm run build:volunteering && npm run build:store && npm run build:blog && tsc -p tsconfig.json",
     "build:volunteering": "node scripts/build-volunteering.mjs",
     "build:store": "node scripts/build-store.mjs",
+    "render:store": "node scripts/render-store-previews.mjs",
     "build:blog": "node scripts/build-blog.mjs",
     "check:volunteering": "node scripts/check-volunteering.mjs",
     "check:downloads": "node scripts/check-downloads.mjs",

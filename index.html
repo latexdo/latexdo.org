@@ -372,7 +372,7 @@
 
       <!-- Statement -->
       <section class="h-statement" aria-label="What LatexDo is">
-        <p class="h-reveal">
+        <p data-scroll-words>
           A paper is more than typing LaTeX. It is builds, errors, citations and reviews.
           <strong>LatexDo puts all of it next to your manuscript.</strong>
         </p>
@@ -458,38 +458,38 @@
               the line. It also checks structure, citations and the PDF before you submit.
             </p>
           </div>
-          <div class="h-visual h-reveal" aria-hidden="true">
+          <div class="h-visual h-reveal" data-fix-scene aria-hidden="true">
             <div class="lx-fit" data-fit="1000">
               <div class="lx" style="height: 500px">
                 <div class="lx-title">
                   <span class="lx-lights"><i></i><i></i><i></i></span>
                   <span class="lx-title-name"><img src="assets/icon.svg" alt="" width="15" height="15" /><b>retrieval-paper</b> — LatexDo</span>
-                  <span class="lx-title-actions"><span class="lx-ibtn on"><svg><use href="#i-alert" /></svg><sup>2</sup></span></span>
+                  <span class="lx-title-actions"><span class="lx-ibtn on"><svg><use href="#i-alert" /></svg><sup><span data-when="before">2</span><span data-when="after">1</span></sup></span></span>
                 </div>
                 <div class="lx-editor">
                   <div class="lx-tabs"><span class="lx-tab on"><svg style="color: #3a8b5c"><use href="#i-file" /></svg>main.tex</span></div>
                   <div class="lx-code" style="flex: none; height: 168px">
                     <span class="l"><span class="n">39</span><span class="k">\begin</span>{figure}[t]</span>
                     <span class="l"><span class="n">40</span>  <span class="k">\centering</span></span>
-                    <span class="l cur gut-err"><span class="n">41</span>  <span class="k">\includegraphics</span>{<span class="sq">figures/results.pdf</span>}</span>
+                    <span class="l cur gut-err"><span class="n">41</span>  <span class="k">\includegraphics</span>{<span data-when="before"><span class="sq">figures/results.pdf</span></span><span data-when="after"><span class="h-fixed">figures/result.pdf</span></span>}</span>
                     <span class="l"><span class="n">42</span>  <span class="k">\caption</span>{Recall on long inputs.}</span>
                     <span class="l"><span class="n">43</span><span class="k">\end</span>{figure}</span>
                     <span class="l gut-warn"><span class="n">44</span>As shown by <span class="k">\citet</span>{<span class="sqw">devlin2019</span>}, ...</span>
                   </div>
                   <div class="lx-panel lx-grow">
                     <div class="lx-ptabs">
-                      <span class="on"><svg><use href="#i-alert" /></svg>PROBLEMS <em>2</em></span>
+                      <span class="on"><svg><use href="#i-alert" /></svg>PROBLEMS <em><span data-when="before">2</span><span data-when="after">1</span></em></span>
                       <span><svg><use href="#i-term" /></svg>OUTPUT</span>
                       <span><svg><use href="#i-term" /></svg>TERMINAL</span>
                       <span>CHECK ANALYSIS</span>
                     </div>
                     <div class="lx-prob">
                       <div class="lx-prob-file"><svg><use href="#i-down" /></svg><svg style="color: #3a8b5c"><use href="#i-file" /></svg>main.tex <small>retrieval-paper</small></div>
-                      <div class="lx-prob-row on"><svg class="e"><use href="#i-alert" /></svg>Figure file not found: figures/results.pdf <small>Ln 41</small></div>
-                      <div class="lx-explain">
+                      <div class="lx-prob-row on" data-when="before"><svg class="e"><use href="#i-alert" /></svg>Figure file not found: figures/results.pdf <small>Ln 41</small></div>
+                      <div class="lx-explain" data-when="before">
                         <span><b>What happened.</b> LaTeX could not find <code>figures/results.pdf</code>, so the build stopped.</span>
                         <span><b>How to fix it.</b> The folder has <code>figures/result.pdf</code>. Check the file name.</span>
-                        <span class="acts"><span class="lx-btn pri">Go to line 41</span><span class="lx-btn">Use result.pdf</span><span class="lx-btn">Show log</span></span>
+                        <span class="acts"><span class="lx-btn pri">Go to line 41</span><span class="lx-btn" data-fix-button>Use result.pdf</span><span class="lx-btn">Show log</span></span>
                       </div>
                       <div class="lx-prob-row"><svg class="w"><use href="#i-warn" /></svg>Citation “devlin2019” is not in references.bib <small>Ln 44</small></div>
                     </div>
@@ -497,9 +497,9 @@
                 </div>
                 <div class="lx-status">
                   <span><svg><use href="#i-branch" /></svg>main*</span>
-                  <span><svg><use href="#i-alert" /></svg>1</span>
+                  <span><svg><use href="#i-alert" /></svg><span data-when="before">1</span><span data-when="after">0</span></span>
                   <span><svg><use href="#i-warn" /></svg>1</span>
-                  <span class="msg">Build stopped: 1 error</span>
+                  <span class="msg"><span data-when="before">Build stopped: 1 error</span><span data-when="after">Compiled main.tex in 1.4 s</span></span>
                   <span class="end">Ln 41, Col 20</span>
                 </div>
               </div>
@@ -681,7 +681,7 @@
             you and a response template ready.
           </p>
         </div>
-        <div class="h-visual h-reveal" aria-hidden="true">
+        <div class="h-visual h-reveal" data-reply-scene aria-hidden="true">
           <div class="lx-fit" data-fit="1000">
             <div class="lx" style="height: 470px">
               <div class="lx-title">
@@ -698,7 +698,7 @@
                   <div class="lx-ritem"><b>Comment 1 <span class="lx-tag">Answered</span></b><span>Clarify the training data.</span></div>
                   <div class="lx-ritem"><b>Comment 2 <span class="lx-tag">Answered</span></b><span>Add a latency comparison.</span></div>
                   <div class="lx-rgroup">REVIEWER 2</div>
-                  <div class="lx-ritem on"><b>Comment 1 <span class="lx-tag new">Drafting</span></b><span>The claim in Section 3 is not…</span></div>
+                  <div class="lx-ritem on"><b>Comment 1 <span class="lx-tag new" data-when="before">Drafting</span><span class="lx-tag" data-when="after">Answered</span></b><span>The claim in Section 3 is not…</span></div>
                   <div class="lx-ritem"><b>Comment 2 <span class="lx-tag open">Open</span></b><span>Missing ablation on chunk size.</span></div>
                   <div class="lx-rgroup">REVIEWER 3</div>
                   <div class="lx-ritem"><b>Comment 1 <span class="lx-tag open">Open</span></b><span>Typo in Equation 4.</span></div>
@@ -707,7 +707,7 @@
                   <h6>Reviewer 2 · Comment 1</h6>
                   <div class="lx-quote">“The claim in Section 3 is not supported by the reported numbers.”</div>
                   <h6>Response</h6>
-                  <div class="lx-answer">We agree. Section 3 now reports exact Recall@10 on all five benchmarks, and the claim is limited to the four where our method improves<span class="caret"></span></div>
+                  <div class="lx-answer"><span data-reply>We agree. Section 3 now reports exact Recall@10 on all five benchmarks, and the claim is limited to the four where our method improves.</span><span class="caret"></span></div>
                   <span class="lx-links">
                     <span class="lx-chip on"><svg><use href="#i-link" /></svg>main.tex:42 · Section 3</span>
                     <span class="lx-chip"><svg><use href="#i-link" /></svg>Table 2</span>
@@ -716,7 +716,7 @@
               </div>
               <div class="lx-status">
                 <span><svg><use href="#i-msg" /></svg>Rebuttal</span>
-                <span class="msg">2 of 5 comments answered</span>
+                <span class="msg"><span data-when="before">2 of 5 comments answered</span><span data-when="after">3 of 5 comments answered</span></span>
                 <span class="end">response-letter.tex</span>
               </div>
             </div>

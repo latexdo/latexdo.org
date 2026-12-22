@@ -408,7 +408,25 @@ function initDonationModal(): void {
   grabber.addEventListener("pointercancel", release);
 }
 
+/** Cards glow softly where the pointer is. Touch screens have no hover, so skip. */
+function initPointerGlow(): void {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  for (const card of queryAll<HTMLElement>(".h-card, .h-mission-card, .lx-person")) {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--glow-x", `${Math.round(event.clientX - rect.left)}px`);
+      card.style.setProperty("--glow-y", `${Math.round(event.clientY - rect.top)}px`);
+    });
+  }
+}
+
 function initReveal(): void {
+  // Sections of the plain text pages join in, unless they are already on screen.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const section of queryAll<HTMLElement>(".lx-doc > section:not(.reveal)")) {
+      if (section.getBoundingClientRect().top > window.innerHeight) section.classList.add("reveal");
+    }
+  }
   const elements = queryAll<HTMLElement>(".reveal");
   if (!("IntersectionObserver" in window)) {
     elements.forEach((element) => element.classList.add("visible"));
@@ -424,7 +442,8 @@ function initReveal(): void {
         }
       });
     },
-    { threshold: 0.18 },
+    // A fixed share would never be reached by a section taller than the screen.
+    { rootMargin: "0px 0px -12% 0px" },
   );
 
   elements.forEach((element) => observer.observe(element));
@@ -1574,6 +1593,7 @@ function init(): void {
   initEmailReveal();
   void initNavigation();
   initReveal();
+  initPointerGlow();
   initProductDemo();
   initProductTeaser();
   initDevMode();

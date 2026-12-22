@@ -171,7 +171,15 @@
   display: block;
 }
 
-/* Shelves of extensions, separated by hairlines like the App Store. */
+.store-count {
+  margin-left: auto !important;
+  color: var(--lx-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Shelves of extensions. */
 .store-shelf {
   padding-top: clamp(30px, 4vw, 48px);
 }
@@ -190,20 +198,27 @@
   line-height: 1.15;
 }
 
+.store-shelf-lede {
+  margin-bottom: 22px !important;
+  color: var(--lx-soft);
+  font-size: 16px;
+}
+
+.store-section > .store-grid {
+  margin-top: 18px;
+}
+
 .store-grid {
   display: grid;
-  gap: 0 clamp(20px, 3vw, 36px);
+  gap: clamp(30px, 4vw, 44px) clamp(20px, 3vw, 32px);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .store-card {
   position: relative;
   display: grid;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--lx-line);
-  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 12px;
   -webkit-tap-highlight-color: transparent;
   transition: transform 240ms var(--ease-out);
 }
@@ -214,19 +229,112 @@
   transition-duration: 80ms;
 }
 
-.store-card h3 {
+/* What you get: a real page or the rendered snippet. */
+.store-cover {
+  display: grid;
   overflow: hidden;
-  font-size: 16.5px;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+.store-cover.is-page {
+  place-items: start center;
+  padding: 26px 20px 0;
+}
+
+.store-cover.is-page img {
+  width: 78%;
+  height: auto;
+  border-radius: 4px 4px 0 0;
+}
+
+.store-cover img,
+.store-gallery img {
+  background: #fff;
+}
+
+.store-cover.is-page img,
+.store-gallery img,
+.store-paper {
+  box-shadow:
+    0 0 0 0.5px rgb(11 12 15 / 10%),
+    0 14px 34px -12px rgb(20 30 70 / 30%);
+}
+
+.store-paper {
+  display: grid;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.store-paper img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.store-cover.is-page img,
+.store-cover .store-paper {
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .store-card:hover .store-cover.is-page img {
+    transform: translateY(-10px);
+  }
+
+  .store-card:hover .store-cover .store-paper {
+    transform: scale(1.03);
+  }
+}
+
+.tint-soft-blue { background: linear-gradient(160deg, #eaf2ff, #d5e4ff); }
+.tint-soft-orange { background: linear-gradient(160deg, #fff3e2, #ffe2c4); }
+.tint-soft-purple { background: linear-gradient(160deg, #f5ecff, #e6d7ff); }
+.tint-soft-yellow { background: linear-gradient(160deg, #fff8dc, #ffecb0); }
+.tint-soft-green { background: linear-gradient(160deg, #e6f9ef, #cdf0de); }
+.tint-soft-pink { background: linear-gradient(160deg, #ffecf1, #ffd8e2); }
+
+.store-card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.store-card-body .store-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10.5px;
+  font-size: 20px;
+}
+
+.store-card-body .store-icon.is-word {
+  font-size: 13px;
+}
+
+.store-card-text {
+  min-width: 0;
+}
+
+.store-card h3 {
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.016em;
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 main.lx .store-card h3 a {
   color: var(--lx-ink);
   text-decoration: none;
+}
+
+.store-card:hover h3 a {
+  color: var(--lx-blue);
 }
 
 /* The whole card is the link's hit area. */
@@ -255,10 +363,9 @@ main.lx .store-card h3 a {
 .store-card-desc {
   display: -webkit-box;
   overflow: hidden;
-  margin-top: 4px;
-  color: var(--lx-faint);
-  font-size: 13.5px;
-  line-height: 1.4;
+  color: var(--lx-soft);
+  font-size: 14.5px;
+  line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -279,8 +386,11 @@ main.lx .store-card h3 a {
   text-decoration: none;
 }
 
-.store-card:hover .store-get {
-  background: rgb(118 118 128 / 20%);
+button.store-get {
+  margin-top: 14px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .store-get.is-primary {
@@ -417,6 +527,60 @@ main.lx .store-card h3 a {
   margin-top: 14px;
 }
 
+/* The compiled pages of a template */
+.store-gallery {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  gap: clamp(16px, 3vw, 28px);
+  padding: clamp(20px, 4vw, 44px);
+  border-radius: 24px;
+  scroll-snap-type: x proximity;
+}
+
+.store-gallery img {
+  width: min(78%, 460px);
+  height: auto;
+  flex-shrink: 0;
+  border-radius: 4px;
+  scroll-snap-align: center;
+}
+
+/* Wide screens show every page at once; phones swipe through them. */
+@media (min-width: 761px) {
+  .store-gallery:not(.is-single) img {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
+
+.store-gallery.is-single {
+  justify-content: center;
+}
+
+.store-gallery.is-single img {
+  width: min(100%, 640px);
+}
+
+.store-source-title {
+  margin: 32px 0 12px !important;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* What a snippet looks like in the PDF */
+.store-result {
+  display: grid;
+  overflow: hidden;
+  min-height: 150px;
+  place-items: center;
+  margin-bottom: 14px;
+  padding: 26px 20px;
+  border-radius: 18px;
+}
+
 /* Code preview window */
 .store-code {
   overflow: hidden;
@@ -435,6 +599,26 @@ main.lx .store-card h3 a {
   color: #98989f;
   font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.5px;
+}
+
+.store-copy {
+  min-height: 28px;
+  margin: -4px 0 -4px auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #f5f5f7;
+  cursor: pointer;
+  font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+.store-copy[hidden] {
+  display: none;
+}
+
+.store-copy:hover {
+  background: rgb(255 255 255 / 20%);
 }
 
 .store-code-dots {
@@ -605,6 +789,10 @@ main.lx .store-info code {
 
   .store-search {
     flex-basis: auto;
+  }
+
+  .store-count {
+    display: none;
   }
 
   .store-facts {

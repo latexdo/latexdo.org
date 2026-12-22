@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { snippetText } from "./store-snippets.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const directory = join(root, "store");
@@ -185,29 +186,47 @@ const includesLabel = (extension) => {
   return parts.join(", ") || "Settings";
 };
 
-/** Snippet bodies are stored in editor snippet syntax; show them as the LaTeX they insert. */
-const snippetText = (body) =>
-  String(body)
-    .replace(/\$\{\d+:((?:[^{}\\]|\\.)*)\}/g, "$1")
-    .replace(/\$\{\d+\}|\$\d+/g, "")
-    .replace(/\\([\\${}])/g, "$1");
+/** Pictures of the results, rendered by scripts/render-store-previews.mjs. */
+const previews = JSON.parse(readFileSync(join(root, "assets/store/previews.json"), "utf8"));
+const picture = (image, alt, attributes = "") =>
+  `<img src="${escape(image.src)}" width="${image.width}" height="${image.height}" alt="${escape(alt)}"${attributes} />`;
+// The snippet that best shows what a pack is for; otherwise its first picture.
+const coverSnippets = {
+  "latexdo.plots": "barchart",
+  "latexdo.math-writing": "optimisation",
+  "latexdo.units-chemistry": "reaction",
+  "latexdo.paper-statements": "credit",
+  "latexdo.review-revision": "missingfigure",
+};
+function cover(extension) {
+  const page = previews.pages[extension.id]?.[0];
+  if (page) return `<div class="store-cover is-page tint-soft-${categoryTints[extension.category]}">${picture(page, "", ' loading="lazy"')}</div>`;
+  const labels = (extension.contributes?.snippets ?? []).map((snippet) => snippet.label);
+  const image = [coverSnippets[extension.id], ...labels].map((label) => previews.snippets[`${extension.id}/${label}`]).find(Boolean);
+  return `<div class="store-cover tint-soft-${categoryTints[extension.category]}">${image ? `<span class="store-paper">${picture(image, "", ' loading="lazy"')}</span>` : icon(extension, "is-large")}</div>`;
+}
 const codeWindow = (title, code, id) => `
           <figure class="store-code" ${id ? `id="${id}"` : ""}>
-            <figcaption><span class="store-code-dots" aria-hidden="true"><i></i><i></i><i></i></span>${escape(title)}</figcaption>
+            <figcaption><span class="store-code-dots" aria-hidden="true"><i></i><i></i><i></i></span>${escape(title)}<button class="store-copy" type="button" data-copy-code hidden>Copy</button></figcaption>
             <pre><code>${escape(code.trimEnd())}</code></pre>
           </figure>`;
+
+const cardSub = (extension) =>
+  extension.kind === "template" ? "Template" : `${categories[extension.category]} · ${includesLabel(extension)}`;
 
 /** A card that opens the extension page; the whole card is the link target. */
 const card = (extension) => `
           <article class="store-card" data-store-card data-category="${escape(extension.category)}"
-            data-search="${escape([extension.name, extension.description, categories[extension.category], kindLabel(extension), ...(extension.tags ?? [])].join(" ").toLowerCase())}">
-            ${icon(extension)}
-            <div class="store-card-text">
-              <h3><a href="${extensionPath(extension)}">${escape(extension.name)}</a></h3>
-              <p class="store-card-sub">${kindLabel(extension)} · ${escape(includesLabel(extension))}</p>
-              <p class="store-card-desc">${escape(extension.description)}</p>
+            data-search="${escape([extension.name, extension.description, categories[extension.category], kindLabel(extension), ...(extension.tags ?? []), ...(extension.contributes?.snippets ?? []).flatMap((snippet) => [snippet.label, snippet.detail ?? ""])].join(" ").toLowerCase())}">
+            ${cover(extension)}
+            <div class="store-card-body">
+              ${icon(extension)}
+              <div class="store-card-text">
+                <h3><a href="${extensionPath(extension)}">${escape(extension.name)}</a></h3>
+                <p class="store-card-sub">${escape(cardSub(extension))}</p>
+              </div>
             </div>
-            <span class="store-get" aria-hidden="true">View</span>
+            <p class="store-card-desc">${escape(extension.description)}</p>
           </article>`;
 
 const outputs = new Map();
@@ -216,37 +235,48 @@ const indexDescription =
 const ordered = Object.keys(categories)
   .map((category) => [category, catalog.extensions.filter((extension) => extension.category === category)])
   .filter(([, extensions]) => extensions.length);
+// Two full shelves read better than one nearly empty shelf per category; the
+// category switcher still narrows them down.
+const byCategory = ordered.flatMap(([, extensions]) => extensions);
+const shelves = [
+  ["templates", "Templates", "Start a document that already has the right shape.", byCategory.filter((extension) => extension.kind === "template")],
+  ["snippets", "Snippet packs", "Type a short name, press Tab, and get this.", byCategory.filter((extension) => extension.kind !== "template")],
+].filter(([, , , extensions]) => extensions.length);
 
 outputs.set(join(directory, "index.html"), page("/store/", "Extension Store", indexDescription, `
       <header class="lx-hero store-hero">
         <p class="lx-label">Store</p>
         <h1>Templates and snippets for every kind of paper.</h1>
         <p class="lx-lede">
-          LatexDo already includes the citation manager, table builder, TikZ converter,
-          notation manager and submission checks. The store adds what it does not ship:
-          venue templates, a thesis, a CV, a poster, and snippet packs for plots, tables,
-          algorithms, math, chemistry, code and revisions. Everything is free.
+          Add a venue template, a thesis or a poster to LatexDo, or a pack of snippets for
+          plots, tables, algorithms and math. Every picture below is the real output.
+          Everything is free.
         </p>
       </header>
       <div class="store-toolbar" data-store-toolbar>
         <label class="store-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <span class="visually-hidden">Search the store</span>
-          <input type="search" placeholder="Search" autocomplete="off" data-store-search />
+          <input type="search" placeholder="Search" aria-keyshortcuts="/" autocomplete="off" data-store-search />
         </label>
         <div class="store-segments" role="radiogroup" aria-label="Category" data-segments>
           <span class="store-segments-thumb" aria-hidden="true" data-segments-thumb></span>
           <button type="button" role="radio" aria-checked="true" data-segment="all">All</button>
 ${ordered.map(([category]) => `          <button type="button" role="radio" aria-checked="false" data-segment="${category}">${escape(categories[category])}</button>`).join("\n")}
         </div>
+        <p class="store-count" role="status" data-store-count>${catalog.extensions.length} extensions</p>
       </div>
-${ordered.map(([category, extensions]) => `
-      <section class="store-shelf" data-store-shelf="${category}" aria-labelledby="shelf-${category}">
-        <h2 id="shelf-${category}">${escape(categories[category])}</h2>
+${shelves.map(([key, title, lede, extensions]) => `
+      <section class="store-shelf" data-store-shelf aria-labelledby="shelf-${key}">
+        <h2 id="shelf-${key}">${escape(title)}</h2>
+        <p class="store-shelf-lede">${escape(lede)}</p>
         <div class="store-grid">${extensions.map(card).join("")}
         </div>
       </section>`).join("\n")}
-      <p class="store-empty" data-store-empty hidden>No extensions match your search.</p>
+      <div class="store-empty" data-store-empty hidden>
+        <p>Nothing matches your search.</p>
+        <button class="store-get" type="button" data-store-reset>Show everything</button>
+      </div>
       <section class="lx-close reveal" aria-labelledby="store-close">
         <h2 id="store-close">Install from LatexDo</h2>
         <p>Open the Extensions view in LatexDo, pick a pack and choose Install. Templates appear when you create a project; snippets appear as you type.</p>
@@ -266,7 +296,15 @@ ${ordered.map(([category, extensions]) => `
   breadcrumb([["Home", "/"], ["Store", "/store/"]]),
 ]));
 
-/** Templates show their main file; snippet packs show each snippet in a tabbed preview. */
+/** The compiled pages of a template. */
+function gallery(extension) {
+  const pages = previews.pages[extension.id] ?? [];
+  if (!pages.length) return "";
+  return `<div class="store-gallery tint-soft-${categoryTints[extension.category]}${pages.length > 1 ? "" : " is-single"}">${pages.map((page) =>
+    picture(page, `Page ${page.page} of the compiled ${extension.name} template`)).join("")}</div>`;
+}
+
+/** Templates show their pages and main file; snippet packs show each snippet in a tabbed preview. */
 function preview(extension) {
   const contributes = extension.contributes ?? {};
   const templates = contributes.templates ?? [];
@@ -275,6 +313,8 @@ function preview(extension) {
     return `<section class="store-section reveal" aria-labelledby="preview-title">
         <h2 id="preview-title">Preview</h2>
         ${templates.map((template) => `${template.summary ? `<p class="store-section-lede">${escape(template.summary)}</p>` : ""}
+        ${gallery(extension)}
+        <h3 class="store-source-title">The source</h3>
         ${codeWindow("main.tex", template.mainTex ?? "")}`).join("")}
       </section>`;
   }
@@ -292,6 +332,7 @@ ${snippets.map((snippet, index) => `            <button type="button" role="tab"
           <div class="store-snippet-panels">
 ${snippets.map((snippet, index) => `            <div class="store-snippet-panel" role="tabpanel" id="snippet-${index}" aria-labelledby="snippet-tab-${index}"${index ? " data-inactive" : ""}>
               ${snippet.documentation ? `<p>${escape(snippet.documentation)}</p>` : ""}
+              ${previews.snippets[`${extension.id}/${snippet.label}`] ? `<div class="store-result tint-soft-${categoryTints[extension.category]}"><span class="store-paper">${picture(previews.snippets[`${extension.id}/${snippet.label}`], `Result of the ${snippet.label} snippet`)}</span></div>` : ""}
               ${codeWindow(snippet.label, snippetText(snippet.insertText ?? ""))}
             </div>`).join("\n")}
           </div>
@@ -321,7 +362,7 @@ for (const extension of catalog.extensions) {
         ${icon(extension, "is-large")}
         <div class="store-product-text">
           <h1>${escape(extension.name)}</h1>
-          <p class="store-product-sub">${kindLabel(extension)} · ${escape(categories[extension.category])}</p>
+          <p class="store-product-sub">${extension.kind === "template" ? "Template" : `${kindLabel(extension)} · ${escape(categories[extension.category])}`}</p>
           <p class="store-product-by">${escape(extension.author)}</p>
           <div class="store-product-actions">
             <a class="store-get is-primary" href="#install-title">Get</a>

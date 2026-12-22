@@ -1,0 +1,278 @@
+{
+  "pages": {
+    "latexdo.ieee-conference": [
+      {
+        "src": "/assets/store/latexdo.ieee-conference/page-1.webp",
+        "width": 1000,
+        "height": 1295,
+        "page": 1
+      }
+    ],
+    "latexdo.acm-article": [
+      {
+        "src": "/assets/store/latexdo.acm-article/page-1.webp",
+        "width": 1000,
+        "height": 1295,
+        "page": 1
+      }
+    ],
+    "latexdo.thesis": [
+      {
+        "src": "/assets/store/latexdo.thesis/page-1.webp",
+        "width": 1000,
+        "height": 1415,
+        "page": 1
+      },
+      {
+        "src": "/assets/store/latexdo.thesis/page-6.webp",
+        "width": 1000,
+        "height": 1415,
+        "page": 6
+      },
+      {
+        "src": "/assets/store/latexdo.thesis/page-12.webp",
+        "width": 1000,
+        "height": 1415,
+        "page": 12
+      }
+    ],
+    "latexdo.academic-cv": [
+      {
+        "src": "/assets/store/latexdo.academic-cv/page-1.webp",
+        "width": 1000,
+        "height": 1415,
+        "page": 1
+      }
+    ],
+    "latexdo.research-poster": [
+      {
+        "src": "/assets/store/latexdo.research-poster/page-1.webp",
+        "width": 1000,
+        "height": 1414,
+        "page": 1
+      }
+    ]
+  },
+  "snippets": {
+    "latexdo.plots/lineplot": {
+      "src": "/assets/store/latexdo.plots/lineplot.svg",
+      "width": 328,
+      "height": 163
+    },
+    "latexdo.plots/barchart": {
+      "src": "/assets/store/latexdo.plots/barchart.svg",
+      "width": 324,
+      "height": 171
+    },
+    "latexdo.plots/scatterplot": {
+      "src": "/assets/store/latexdo.plots/scatterplot.svg",
+      "width": 292,
+      "height": 244
+    },
+    "latexdo.plots/groupplot": {
+      "src": "/assets/store/latexdo.plots/groupplot.svg",
+      "width": 288,
+      "height": 126
+    },
+    "latexdo.plots/subfigures": {
+      "src": "/assets/store/latexdo.plots/subfigures.svg",
+      "width": 340,
+      "height": 170
+    },
+    "latexdo.publication-tables/resultstable": {
+      "src": "/assets/store/latexdo.publication-tables/resultstable.svg",
+      "width": 231,
+      "height": 88
+    },
+    "latexdo.publication-tables/notestable": {
+      "src": "/assets/store/latexdo.publication-tables/notestable.svg",
+      "width": 136,
+      "height": 100
+    },
+    "latexdo.publication-tables/multirowtable": {
+      "src": "/assets/store/latexdo.publication-tables/multirowtable.svg",
+      "width": 151,
+      "height": 98
+    },
+    "latexdo.publication-tables/decimaltable": {
+      "src": "/assets/store/latexdo.publication-tables/decimaltable.svg",
+      "width": 123,
+      "height": 65
+    },
+    "latexdo.publication-tables/longtable": {
+      "src": "/assets/store/latexdo.publication-tables/longtable.svg",
+      "width": 260,
+      "height": 74
+    },
+    "latexdo.algorithms/algorithm": {
+      "src": "/assets/store/latexdo.algorithms/algorithm.svg",
+      "width": 340,
+      "height": 128
+    },
+    "latexdo.algorithms/procedure": {
+      "src": "/assets/store/latexdo.algorithms/procedure.svg",
+      "width": 168,
+      "height": 200
+    },
+    "latexdo.algorithms/algorithmfunction": {
+      "src": "/assets/store/latexdo.algorithms/algorithmfunction.svg",
+      "width": 152,
+      "height": 24
+    },
+    "latexdo.math-writing/theorem": {
+      "src": "/assets/store/latexdo.math-writing/theorem.svg",
+      "width": 131,
+      "height": 21
+    },
+    "latexdo.math-writing/lemma": {
+      "src": "/assets/store/latexdo.math-writing/lemma.svg",
+      "width": 122,
+      "height": 21
+    },
+    "latexdo.math-writing/definition": {
+      "src": "/assets/store/latexdo.math-writing/definition.svg",
+      "width": 175,
+      "height": 24
+    },
+    "latexdo.math-writing/proof": {
+      "src": "/assets/store/latexdo.math-writing/proof.svg",
+      "width": 338,
+      "height": 23
+    },
+    "latexdo.math-writing/derivation": {
+      "src": "/assets/store/latexdo.math-writing/derivation.svg",
+      "width": 221,
+      "height": 43
+    },
+    "latexdo.math-writing/cases": {
+      "src": "/assets/store/latexdo.math-writing/cases.svg",
+      "width": 129,
+      "height": 43
+    },
+    "latexdo.math-writing/optimisation": {
+      "src": "/assets/store/latexdo.math-writing/optimisation.svg",
+      "width": 214,
+      "height": 42
+    },
+    "latexdo.units-chemistry/quantity": {
+      "src": "/assets/store/latexdo.units-chemistry/quantity.svg",
+      "width": 186,
+      "height": 25
+    },
+    "latexdo.units-chemistry/number": {
+      "src": "/assets/store/latexdo.units-chemistry/number.svg",
+      "width": 188,
+      "height": 25
+    },
+    "latexdo.units-chemistry/quantityrange": {
+      "src": "/assets/store/latexdo.units-chemistry/quantityrange.svg",
+      "width": 196,
+      "height": 23
+    },
+    "latexdo.units-chemistry/chemformula": {
+      "src": "/assets/store/latexdo.units-chemistry/chemformula.svg",
+      "width": 153,
+      "height": 22
+    },
+    "latexdo.units-chemistry/reaction": {
+      "src": "/assets/store/latexdo.units-chemistry/reaction.svg",
+      "width": 129,
+      "height": 27
+    },
+    "latexdo.units-chemistry/structure": {
+      "src": "/assets/store/latexdo.units-chemistry/structure.svg",
+      "width": 117,
+      "height": 22
+    },
+    "latexdo.code-listings/codelisting": {
+      "src": "/assets/store/latexdo.code-listings/codelisting.svg",
+      "width": 353,
+      "height": 59
+    },
+    "latexdo.code-listings/inlinecode": {
+      "src": "/assets/store/latexdo.code-listings/inlinecode.svg",
+      "width": 186,
+      "height": 23
+    },
+    "latexdo.code-listings/codefile": {
+      "src": "/assets/store/latexdo.code-listings/codefile.svg",
+      "width": 353,
+      "height": 59
+    },
+    "latexdo.paper-statements/dataavailability": {
+      "src": "/assets/store/latexdo.paper-statements/dataavailability.svg",
+      "width": 338,
+      "height": 64
+    },
+    "latexdo.paper-statements/codeavailability": {
+      "src": "/assets/store/latexdo.paper-statements/codeavailability.svg",
+      "width": 336,
+      "height": 64
+    },
+    "latexdo.paper-statements/credit": {
+      "src": "/assets/store/latexdo.paper-statements/credit.svg",
+      "width": 338,
+      "height": 77
+    },
+    "latexdo.paper-statements/funding": {
+      "src": "/assets/store/latexdo.paper-statements/funding.svg",
+      "width": 338,
+      "height": 76
+    },
+    "latexdo.paper-statements/conflicts": {
+      "src": "/assets/store/latexdo.paper-statements/conflicts.svg",
+      "width": 222,
+      "height": 50
+    },
+    "latexdo.paper-statements/ethics": {
+      "src": "/assets/store/latexdo.paper-statements/ethics.svg",
+      "width": 338,
+      "height": 64
+    },
+    "latexdo.paper-statements/artifactchecklist": {
+      "src": "/assets/store/latexdo.paper-statements/artifactchecklist.svg",
+      "width": 338,
+      "height": 50
+    },
+    "latexdo.review-revision/added": {
+      "src": "/assets/store/latexdo.review-revision/added.svg",
+      "width": 168,
+      "height": 21
+    },
+    "latexdo.review-revision/deleted": {
+      "src": "/assets/store/latexdo.review-revision/deleted.svg",
+      "width": 163,
+      "height": 21
+    },
+    "latexdo.review-revision/replaced": {
+      "src": "/assets/store/latexdo.review-revision/replaced.svg",
+      "width": 205,
+      "height": 21
+    },
+    "latexdo.review-revision/todo": {
+      "src": "/assets/store/latexdo.review-revision/todo.svg",
+      "width": 439,
+      "height": 42
+    },
+    "latexdo.review-revision/inlinetodo": {
+      "src": "/assets/store/latexdo.review-revision/inlinetodo.svg",
+      "width": 339,
+      "height": 30
+    },
+    "latexdo.review-revision/missingfigure": {
+      "src": "/assets/store/latexdo.review-revision/missingfigure.svg",
+      "width": 338,
+      "height": 126
+    },
+    "latexdo.review-revision/reviewresponse": {
+      "src": "/assets/store/latexdo.review-revision/reviewresponse.svg",
+      "width": 338,
+      "height": 65
+    },
+    "latexdo.review-revision/revisionnote": {
+      "src": "/assets/store/latexdo.review-revision/revisionnote.svg",
+      "width": 326,
+      "height": 23
+    }
+  }
+}

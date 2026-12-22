@@ -5786,3 +5786,69 @@ summary,
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Cards answer the pointer: a soft glow follows it and the card lifts a little.
+   ========================================================================== */
+@property --glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .h-card,
+  .h-mission-card,
+  .lx-person {
+    background-image: radial-gradient(
+      320px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+      rgb(31 95 224 / calc(var(--glow) * 11%)),
+      transparent 70%
+    ) !important;
+  }
+
+  .h-card:hover,
+  .h-mission-card:hover,
+  .lx-person:hover {
+    --glow: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .h-mission-card,
+  .lx-person {
+    transition:
+      --glow 300ms ease,
+      opacity 800ms var(--ease-out),
+      transform 800ms var(--ease-out),
+      translate 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out);
+  }
+
+  .h-mission-card:hover,
+  .lx-person:hover {
+    box-shadow: 0 18px 40px rgb(17 19 24 / 9%);
+    translate: 0 -4px;
+  }
+}
+
+/* A person's photo glides between the Board and their own page. */
+::view-transition-group(.person-photo) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.person-photo) {
+    animation-duration: 0s;
+  }
+}
+
+/* Printed pages show everything, scrolled to or not. */
+@media print {
+  .reveal,
+  .home .h-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -10,16 +10,30 @@ const segmentButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("
 const shelves = Array.from(document.querySelectorAll<HTMLElement>("[data-store-shelf]"));
 const emptyMessage = document.querySelector<HTMLElement>("[data-store-empty]");
 
+const count = document.querySelector<HTMLElement>("[data-store-count]");
+const resetButton = document.querySelector<HTMLButtonElement>("[data-store-reset]");
+
 let category = "all";
+
+/** Keeps the filter in the address, so it can be shared and survives Back. */
+function rememberFilter(): void {
+  const url = new URL(window.location.href);
+  const query = search?.value.trim() ?? "";
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  if (category === "all") url.searchParams.delete("category");
+  else url.searchParams.set("category", category);
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+}
 
 function applyFilter(): void {
   const tokens = (search?.value ?? "").toLocaleLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0;
   for (const shelf of shelves) {
     let shelfShown = 0;
-    const inCategory = category === "all" || shelf.dataset.storeShelf === category;
     for (const card of Array.from(shelf.querySelectorAll<HTMLElement>("[data-store-card]"))) {
       const haystack = card.dataset.search ?? "";
+      const inCategory = category === "all" || card.dataset.category === category;
       const match = inCategory && tokens.every((token) => haystack.includes(token));
       card.hidden = !match;
       if (match) shelfShown += 1;
@@ -28,6 +42,8 @@ function applyFilter(): void {
     shown += shelfShown;
   }
   if (emptyMessage) emptyMessage.hidden = shown > 0;
+  if (count) count.textContent = `${shown} extension${shown === 1 ? "" : "s"}`;
+  rememberFilter();
 }
 
 // The selection thumb slides between segments on two independent springs
@@ -79,14 +95,51 @@ if (segments && segmentButtons.length) {
     event.preventDefault();
     selectSegment(segmentButtons[(current + step + segmentButtons.length) % segmentButtons.length], true);
   });
-  const initial = segmentButtons[0];
+  const parameters = new URLSearchParams(window.location.search);
+  if (search) search.value = parameters.get("q") ?? "";
+  const initial = segmentButtons.find((button) => button.dataset.segment === parameters.get("category")) ?? segmentButtons[0];
+  if (initial !== segmentButtons[0] || search?.value) selectSegment(initial);
   moveThumb(initial, false);
   // Fonts and layout can settle after load; re-measure without animating.
   window.addEventListener("resize", () => {
     const selected = segmentButtons.find((button) => button.getAttribute("aria-checked") === "true");
     if (selected) moveThumb(selected, false);
   });
-  void document.fonts?.ready.then(() => moveThumb(initial, false));
+  void document.fonts?.ready.then(() => {
+    const selected = segmentButtons.find((button) => button.getAttribute("aria-checked") === "true");
+    if (selected) moveThumb(selected, false);
+  });
+}
+
+resetButton?.addEventListener("click", () => {
+  if (search) search.value = "";
+  if (segmentButtons[0]) selectSegment(segmentButtons[0]);
+  search?.focus();
+});
+
+// "/" jumps to the search field, unless the person is already typing somewhere.
+if (search) {
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+    if ((event.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
+    event.preventDefault();
+    search.focus();
+  });
+}
+
+for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-copy-code]"))) {
+  const code = button.closest("figure")?.querySelector("code");
+  if (!code || !navigator.clipboard) continue;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? "");
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Could not copy";
+    }
+    window.setTimeout(() => (button.textContent = "Copy"), 1800);
+  });
 }
 
 search?.addEventListener("input", applyFilter);

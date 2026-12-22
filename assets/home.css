@@ -501,6 +501,7 @@
   border-radius: 26px;
   background: var(--h-card);
   transition:
+    --glow 300ms ease,
     opacity 900ms var(--h-ease),
     transform 500ms var(--h-ease),
     box-shadow 500ms var(--h-ease);
@@ -1101,4 +1102,52 @@
   .home .h-mission-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Statement lit by scrolling ---------- */
+.home .h-word {
+  color: #c9cdd5;
+  transition: color 380ms var(--h-ease);
+}
+
+.home .h-word.is-lit {
+  color: #6b7280;
+}
+
+.home strong .h-word.is-lit {
+  color: var(--h-ink);
+}
+
+/* ---------- Scenes that change state (.is-after) ---------- */
+.home [data-when="after"],
+.home .is-after [data-when="before"] {
+  display: none;
+}
+
+.home .is-after [data-when="after"] {
+  display: inline;
+}
+
+.home .is-after .gut-err::before {
+  content: none;
+}
+
+.home .h-fixed {
+  border-radius: 3px;
+  background: rgb(46 160 67 / 18%);
+}
+
+.home [data-fix-button] {
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.home [data-fix-button].is-pressed {
+  background: rgb(31 95 224 / 18%);
+  transform: scale(0.94);
+}
+
+.home .h-untyped {
+  visibility: hidden;
 }
