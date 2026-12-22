@@ -1160,6 +1160,13 @@ main.lx .lx-title {
   text-decoration: none !important;
 }
 
+.lx-tile h2 + p {
+  margin-top: -8px;
+  color: var(--lx-soft);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
 /* The whole tile is the link. */
 .lx-tile :is(h2, h3) a::after {
   position: absolute;
