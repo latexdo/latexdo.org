@@ -1160,6 +1160,15 @@ main.lx .lx-title {
   text-decoration: none !important;
 }
 
+.lx-tile.is-wide {
+  grid-column: 1 / -1;
+}
+
+.lx-tile.is-wide .lx-shot {
+  aspect-ratio: auto;
+  padding: clamp(12px, 3.4vw, 44px);
+}
+
 .lx-tile :is(h2, h3) + p {
   margin-top: -8px;
   color: var(--lx-soft);
@@ -1194,6 +1203,10 @@ main.lx .lx-title {
 
 div.lx-icons {
   padding-bottom: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lx-icons.is-three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -1482,6 +1495,7 @@ main.lx .err-code code {
 
 @media (max-width: 560px) {
   .lx-wall,
+  .lx-icons.is-three,
   .lx-icons.is-two {
     grid-template-columns: minmax(0, 1fr);
   }
