@@ -1160,7 +1160,7 @@ main.lx .lx-title {
   text-decoration: none !important;
 }
 
-.lx-tile h2 + p {
+.lx-tile :is(h2, h3) + p {
   margin-top: -8px;
   color: var(--lx-soft);
   font-size: 17px;
