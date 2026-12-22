@@ -39,8 +39,8 @@ main.lx .reveal.visible {
 /* Hero */
 .lx-hero {
   display: grid;
-  gap: 22px;
-  padding: clamp(64px, 10vw, 140px) 0 clamp(48px, 7vw, 96px);
+  gap: 18px;
+  padding: clamp(28px, 4vw, 48px) 0 clamp(22px, 3vw, 34px);
 }
 
 .lx-label {
@@ -51,10 +51,10 @@ main.lx .reveal.visible {
 
 .lx-hero h1 {
   max-width: 900px;
-  font-size: clamp(40px, 6.4vw, 84px);
+  font-size: clamp(34px, 4.6vw, 52px);
   font-weight: 700;
-  letter-spacing: -0.042em;
-  line-height: 1;
+  letter-spacing: -0.038em;
+  line-height: 1.05;
 }
 
 .lx-hero h1 span {
@@ -1096,4 +1096,394 @@ button.email-reveal:disabled {
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0;
+}
+
+/* ---------- Pictures first ---------- */
+.lx-title {
+  margin-bottom: 20px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+main.lx .lx-title {
+  margin-bottom: 20px;
+}
+
+/* The app, photographed from the homepage by scripts/render-site-shots.mjs. */
+.lx-shot {
+  overflow: hidden;
+  margin: 0 0 clamp(36px, 5vw, 64px);
+  padding: clamp(12px, 3.4vw, 44px);
+  border-radius: 24px;
+  background: linear-gradient(160deg, #eaf2ff, #d4e2ff);
+}
+
+.lx-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(5px, 1vw, 12px);
+  box-shadow: 0 18px 44px rgb(20 40 90 / 18%);
+}
+
+.lx-wall {
+  display: grid;
+  gap: clamp(28px, 4vw, 44px) clamp(18px, 2.6vw, 28px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lx-tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.lx-tile .lx-shot {
+  display: grid;
+  aspect-ratio: 16 / 10;
+  align-items: center;
+  margin: 0;
+  padding: clamp(12px, 2.4vw, 28px);
+}
+
+.lx-tile :is(h2, h3) {
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  line-height: 1.2;
+}
+
+.lx-tile :is(h2, h3) a {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+/* The whole tile is the link. */
+.lx-tile :is(h2, h3) a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  content: "";
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lx-tile .lx-shot img {
+    transition: transform 420ms var(--lx-ease);
+  }
+
+  .lx-tile:hover .lx-shot img {
+    transform: scale(1.03);
+  }
+}
+
+.lx-icons {
+  display: grid;
+  gap: 16px;
+  padding-bottom: clamp(30px, 4vw, 52px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+div.lx-icons {
+  padding-bottom: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lx-icons.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lx-icon-tile {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 26px;
+  border: 1px solid var(--lx-line);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.lx-icon-tile :is(h2, h3) {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.026em;
+}
+
+.lx-icon-tile p {
+  color: var(--lx-soft);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.lx-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #5b9dff, #1f5fe0);
+  color: #fff;
+}
+
+.lx-icon.green { background: linear-gradient(160deg, #4cd488, #12945c); }
+.lx-icon.orange { background: linear-gradient(160deg, #ffb340, #f0701a); }
+.lx-icon.purple { background: linear-gradient(160deg, #b08cff, #6d3fe0); }
+.lx-icon.red { background: linear-gradient(160deg, #ff8a80, #d92f3c); }
+
+.lx-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+main.lx .lx-chips,
+.lx-doc ul.lx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.lx-chips li,
+.lx-doc .lx-chips li {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(11 12 15 / 5%);
+  color: var(--lx-ink);
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.lx-doc .lx-chips li::before {
+  content: none;
+}
+
+/* Short rows as cards, side by side. */
+.lx-rows.is-compact {
+  display: grid;
+  gap: 16px;
+  padding-bottom: clamp(36px, 5vw, 64px);
+  border: 0;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.lx-rows.is-compact .lx-row {
+  align-content: start;
+  gap: 8px;
+  padding: 26px;
+  border: 1px solid var(--lx-line);
+  border-radius: 24px;
+  background: #fff;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lx-rows.is-compact .lx-num {
+  padding: 0;
+  color: var(--lx-blue);
+}
+
+.lx-rows.is-compact h2 {
+  font-size: 21px;
+  letter-spacing: -0.026em;
+  line-height: 1.2;
+}
+
+.lx-rows.is-compact .lx-row-body {
+  min-width: 0;
+  font-size: 16px;
+}
+
+/* Yes and no, readable at a glance */
+.lx-yes,
+.lx-no {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #12945c;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lx-yes::before { content: "✓"; }
+.lx-no::before { content: "✕"; }
+
+.lx-no {
+  background: rgb(11 12 15 / 8%);
+  color: var(--lx-soft);
+}
+
+.lx-table.is-visual td {
+  vertical-align: middle;
+}
+
+@media (max-width: 560px) {
+  .lx-table.is-visual {
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .lx-table.is-visual :is(th, td) {
+    padding: 14px 10px;
+    font-size: 14.5px;
+  }
+}
+
+/* LaTeX errors: wrong, then right */
+.err-grid {
+  display: grid;
+  gap: 18px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.err-item {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid var(--lx-line);
+  border-radius: 24px;
+  background: #fff;
+  scroll-margin-top: 90px;
+}
+
+.err-item h2 {
+  margin-bottom: 6px !important;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.err-item p,
+.err-item li {
+  color: var(--lx-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.err-item summary {
+  width: max-content;
+  color: var(--lx-blue);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.err-item details ul {
+  margin-top: 10px;
+}
+
+.err-code {
+  position: relative;
+  overflow-x: auto;
+  margin: 0;
+  padding: 14px 16px 14px 48px;
+  border-radius: 14px;
+  background: #fdeeee;
+  color: #8c1d18;
+  font: 14.5px/1.55 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+main.lx .err-item h2 code {
+  padding: 0;
+  background: none;
+}
+
+main.lx .err-item p code {
+  white-space: nowrap;
+}
+
+main.lx .err-code code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.err-code::before {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  content: "✕";
+  font-weight: 700;
+}
+
+.err-code.is-right {
+  background: #e8f7ef;
+  color: #0b5c39;
+}
+
+.err-code.is-right::before {
+  content: "✓";
+}
+
+@media (min-width: 821px) {
+  .lx-timeline.is-row {
+    gap: 28px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lx-timeline.is-row::before {
+    top: 6px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+
+  .lx-timeline.is-row .lx-step {
+    align-content: start;
+    padding: 28px 0 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lx-timeline.is-row .lx-step::before {
+    top: 0;
+    left: 0;
+  }
+
+  .lx-timeline.is-row h3 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 820px) {
+  .lx-icons,
+  div.lx-icons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .err-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .lx-wall,
+  .lx-icons.is-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lx-icon-tile {
+    padding: 20px;
+  }
+
+  .lx-shot {
+    border-radius: 18px;
+  }
 }

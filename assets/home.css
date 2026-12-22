@@ -294,15 +294,7 @@
 }
 
 .home .h-shot .h-chapter-copy {
-  align-items: end;
-  column-gap: clamp(32px, 6vw, 90px);
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-}
-
-.home .h-shot .h-chapter-copy > p:not(.h-eyebrow) {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: end;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .home .h-shot .h-visual {
@@ -823,15 +815,6 @@
 
   .home .h-chapter.flip .h-chapter-copy {
     order: 0;
-  }
-
-  .home .h-shot .h-chapter-copy {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home .h-shot .h-chapter-copy > p:not(.h-eyebrow) {
-    grid-column: auto;
-    grid-row: auto;
   }
 
   .home .h-bento {

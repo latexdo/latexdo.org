@@ -29,14 +29,15 @@
   margin-bottom: 18px;
 }
 .r-hero {
-  padding: 88px 0 66px;
+  padding: 48px 0 56px;
   text-align: center;
 }
 .r-hero h1 {
   /* The global h1 cap in style.css would pin this centered title to the left. */
   max-width: none;
-  font-size: clamp(42px, 6.3vw, 76px);
-  line-height: 1.04;
+  margin-bottom: 26px;
+  font-size: clamp(34px, 4.6vw, 52px);
+  line-height: 1.05;
   letter-spacing: -0.05em;
 }
 .r-hero .r-lede {
@@ -193,9 +194,6 @@
   display: inline-block;
   margin-bottom: 34px;
   font-size: 12px;
-}
-.r-detail .r-hero h1 {
-  font-size: clamp(40px, 5.5vw, 66px);
 }
 .r-notes {
   display: grid;

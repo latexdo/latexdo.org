@@ -3,6 +3,7 @@ title: "The AI in LatexDo, shown in the editor"
 description: "Sentence completion, Reformulate with AI, the \fix command, @ file mentions and TikZ figures: each AI feature in LatexDo, played live with a real cursor."
 date: "2026-10-16"
 author: "LatexDo"
+cover: "ai"
 tags:
   - AI
   - Editor

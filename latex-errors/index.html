@@ -143,95 +143,110 @@
 
             <main id="content" class="lx">
       <header class="lx-hero">
-        <p class="lx-label">Guide</p>
-        <h1>Common LaTeX errors, and how to fix them.</h1>
-        <p class="lx-lede">
-          What each message really means, why it usually happens, and what to change.
-          LatexDo shows these explanations next to the line that caused them.
-        </p>
+        <h1>LaTeX errors, fixed</h1>
       </header>
 
-      <section class="lx-rows" aria-label="LaTeX errors">
-        <article class="lx-row reveal" id="undefined-control-sequence">
-          <span class="lx-num">01</span>
+      <section class="err-grid" aria-label="LaTeX errors">
+        <article class="err-item reveal" id="undefined-control-sequence">
           <h2><code>Undefined control sequence</code></h2>
-          <div class="lx-row-body">
-            <p><strong>LaTeX met a command it does not know.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>$\mathbb{R}$</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\usepackage{amssymb}
+…
+$\mathbb{R}$</code></pre>
+          <p>Load the package that defines the command, or fix its spelling.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>The command is misspelled, for example <code>\beginn</code> instead of <code>\begin</code>.</li><li>The package that defines it is not loaded.</li><li>A command from one document class is used in another.</li></ul>
-            <p>Check the spelling on the reported line, then load the package that provides the command with <code>\usepackage</code>.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="missing-inserted">
-          <span class="lx-num">02</span>
+        <article class="err-item reveal" id="missing-inserted">
           <h2><code>Missing $ inserted</code></h2>
-          <div class="lx-row-body">
-            <p><strong>A math symbol appears outside math mode.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>file_name</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>file\_name</code></pre>
+          <p>Escape the character, or wrap math in <code>$…$</code>.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>An underscore or caret is used in normal text, as in <code>file_name</code>.</li><li>A math command such as <code>\alpha</code> is written without dollar signs.</li><li>A dollar sign that opens math mode is never closed.</li></ul>
-            <p>Wrap the math in <code>$...$</code>, or escape the character in text, for example <code>file\_name</code>.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="file-not-found">
-          <span class="lx-num">03</span>
+        <article class="err-item reveal" id="file-not-found">
           <h2><code>File not found</code></h2>
-          <div class="lx-row-body">
-            <p><strong>LaTeX cannot find a file the document asks for.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>\includegraphics{figure/plot}</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\includegraphics{figures/plot}</code></pre>
+          <p>Check the path and capital letters. For a <code>.sty</code> file, install the package.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>A package is not installed in your TeX distribution.</li><li>An image path or file name is wrong, or the capitalisation differs.</li><li>The file is in another folder than the one LaTeX looks in.</li></ul>
-            <p>For a <code>.sty</code> file, install the package with your TeX distribution. For an image, check the name and the path relative to the main file.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="missing-begin-document">
-          <span class="lx-num">04</span>
+        <article class="err-item reveal" id="missing-begin-document">
           <h2><code>Missing \begin{document}</code></h2>
-          <div class="lx-row-body">
-            <p><strong>Text appears before the document starts.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>\documentclass{article}
+Hello.</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\documentclass{article}
+\begin{document}
+Hello.
+\end{document}</code></pre>
+          <p>Text goes after <code>\begin{document}</code>. Compile the main file, not a chapter.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>Words or stray characters are typed in the preamble.</li><li><code>\begin{document}</code> is missing or misspelled.</li><li>The file being compiled is a chapter, not the main file.</li></ul>
-            <p>Remove anything that is not a command from the preamble and make sure you compile the main file.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="extra-alignment-tab-has-been-changed-to-cr">
-          <span class="lx-num">05</span>
+        <article class="err-item reveal" id="extra-alignment-tab-has-been-changed-to-cr">
           <h2><code>Extra alignment tab has been changed to \cr</code></h2>
-          <div class="lx-row-body">
-            <p><strong>A table row has more columns than the table declares.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>\begin{tabular}{cc}
+  a &amp; b &amp; c \\
+\end{tabular}</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\begin{tabular}{ccc}
+  a &amp; b &amp; c \\
+\end{tabular}</code></pre>
+          <p>Declare as many columns as each row has.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>There are more <code>&amp;</code> separators in a row than columns in the <code>tabular</code> specification.</li><li>A row is missing its closing <code>\\</code>, so two rows are read as one.</li></ul>
-            <p>Count the columns in <code>\begin{tabular}{...}</code> and make every row match, with <code>\\</code> at the end of each.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="runaway-argument">
-          <span class="lx-num">06</span>
+        <article class="err-item reveal" id="runaway-argument">
           <h2><code>Runaway argument</code></h2>
-          <div class="lx-row-body">
-            <p><strong>A brace or environment was opened and never closed.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>\section{Results</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\section{Results}</code></pre>
+          <p>Close the brace just before the reported line.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>A closing <code>}</code> is missing.</li><li>A blank line sits inside an argument that cannot contain one.</li><li>A <code>\begin</code> has no matching <code>\end</code>.</li></ul>
-            <p>Look just before the reported line for the unclosed brace or environment and close it.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="citation-undefined">
-          <span class="lx-num">07</span>
+        <article class="err-item reveal" id="citation-undefined">
           <h2><code>Citation undefined</code></h2>
-          <div class="lx-row-body">
-            <p><strong>A <code>\cite</code> key has no matching bibliography entry.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>\cite{smith20}</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\cite{smith2020}</code></pre>
+          <p>Use the exact key from your <code>.bib</code> file, then build again.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>The key is misspelled or is missing from the <code>.bib</code> file.</li><li>The bibliography step has not run yet.</li><li>The <code>.bib</code> file is not referenced by the document.</li></ul>
-            <p>Check the key against your <code>.bib</code> file and build again so the bibliography is processed.</p>
-          </div>
+          </details>
         </article>
-        <article class="lx-row reveal" id="overfull-hbox">
-          <span class="lx-num">08</span>
+        <article class="err-item reveal" id="overfull-hbox">
           <h2><code>Overfull \hbox</code></h2>
-          <div class="lx-row-body">
-            <p><strong>A line is wider than the text block.</strong></p>
+          <pre class="err-code is-wrong"><span class="visually-hidden">Wrong: </span><code>\includegraphics
+  [width=20cm]{plot}</code></pre>
+          <pre class="err-code is-right"><span class="visually-hidden">Right: </span><code>\includegraphics
+  [width=\textwidth]{plot}</code></pre>
+          <p>Something is wider than the page. A warning, not an error.</p>
+          <details>
+            <summary>Possible causes</summary>
             <ul class="lx-list"><li>A long word, URL or formula cannot be broken.</li><li>A wide table or image exceeds the text width.</li></ul>
-            <p>This is a warning, not an error. Rephrase the sentence, allow a break, or scale the table or image to <code>\textwidth</code>.</p>
-          </div>
+          </details>
         </article>
       </section>
 
+      <figure class="lx-shot"><img src="/assets/shots/errors.webp" alt="The Problems panel explaining a missing figure and offering the fix." width="1600" height="800" loading="lazy" /></figure>
+
       <section class="lx-close reveal" aria-labelledby="errors-close">
-        <h2 id="errors-close">Let the editor explain the next one.</h2>
-        <p>LatexDo turns the build log into one clear message per problem, with a jump to the line.</p>
+        <h2 id="errors-close">LatexDo finds the line and offers the fix.</h2>
         <div class="lx-close-actions">
           <a class="lx-pill" href="/downloads/">Download LatexDo</a>
-          <a class="lx-arrow" href="/">See what it does</a>
         </div>
       </section>
     </main>

@@ -468,3 +468,39 @@
     background: var(--page);
   }
 }
+
+/* Pictures and platform tiles */
+.docs .lx-doc > section > .lx-shot,
+.docs .lx-doc > section > .docs-platforms {
+  max-width: none;
+}
+
+.docs .lx-shot {
+  margin-bottom: 0;
+  padding: clamp(10px, 2vw, 24px);
+}
+
+.docs-platforms {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.docs-platforms a {
+  display: grid;
+  gap: 2px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #eaf2ff, #d4e2ff);
+  text-decoration: none !important;
+}
+
+.docs-platforms span {
+  color: var(--lx-soft);
+  font-size: 14px;
+}
+
+.docs .lx-faq summary {
+  padding: 16px 0;
+  font-size: 18px;
+}

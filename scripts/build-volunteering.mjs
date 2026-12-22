@@ -62,12 +62,7 @@ const indexDescription = "Volunteer with LatexDo and help build the free, open-s
 outputs.set(join(directory, "index.html"), page("/volunteering/", "Careers and Volunteer Roles",
   indexDescription, `
       <header class="lx-hero">
-        <p class="lx-label">Careers</p>
-        <h1>Build LatexDo with us.</h1>
-        <p class="lx-lede">
-          LatexDo is built by volunteers who care about research and good tools. Pick a
-          role, ship real work, and help people everywhere write better papers.
-        </p>
+        <h1>Careers</h1>
       </header>
 ${published.length ? `
       <section class="lx-rows" aria-label="Volunteer opportunities">
