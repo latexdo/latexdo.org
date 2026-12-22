@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "LatexDo",
-  "updatedAt": "2026-10-15T00:00:00.000Z",
+  "updatedAt": "2026-12-22T03:37:44.000Z",
   "extensions": [
     {
       "schemaVersion": 1,
       "id": "latexdo.ieee-conference",
       "kind": "template",
       "name": "IEEE Conference Paper",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "An IEEE two-column conference paper with authors, keywords, a results table and IEEE references, ready to submit.",
       "author": "LatexDo",
       "category": "templates",
@@ -26,7 +26,7 @@
             "name": "IEEE Conference Paper",
             "summary": "Two-column IEEEtran paper with author blocks, keywords, a booktabs results table and IEEE-style references.",
             "files": "main.tex, references.bib",
-            "mainTex": "\\documentclass[conference]{IEEEtran}\n\n\\usepackage{amsmath,amssymb}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\usepackage{cite}\n\\usepackage[hidelinks]{hyperref}\n\n\\begin{document}\n\n\\title{Paper Title: A Short, Specific Claim}\n\n\\author{\n  \\IEEEauthorblockN{First Author}\n  \\IEEEauthorblockA{Department, University\\\\\n  City, Country\\\\\n  first.author@example.org}\n  \\and\n  \\IEEEauthorblockN{Second Author}\n  \\IEEEauthorblockA{Department, University\\\\\n  City, Country\\\\\n  second.author@example.org}\n}\n\n\\maketitle\n\n\\begin{abstract}\nState the problem, the approach, the main result with a number, and why it matters, in about 150 words.\n\\end{abstract}\n\n\\begin{IEEEkeywords}\nfirst keyword, second keyword, third keyword\n\\end{IEEEkeywords}\n\n\\section{Introduction}\nMotivate the problem and list the contributions.\n\n\\begin{itemize}\n  \\item The first contribution.\n  \\item The second contribution.\n\\end{itemize}\n\n\\section{Related Work}\nPosition the paper against prior work~\\cite{example2024}.\n\n\\section{Method}\n\\label{sec:method}\nDescribe the approach. Equations are numbered:\n\\begin{equation}\n  \\mathcal{L}(\\theta) = \\sum_{i=1}^{n} \\ell\\bigl(f_\\theta(x_i), y_i\\bigr).\n  \\label{eq:loss}\n\\end{equation}\n\n\\section{Experiments}\n\\begin{table}[t]\n  \\centering\n  \\caption{Main results. Best in bold.}\n  \\label{tab:results}\n  \\begin{tabular}{lcc}\n    \\toprule\n    Method & Accuracy (\\%) & Time (s) \\\\\n    \\midrule\n    Baseline & 81.2 & 12.4 \\\\\n    Ours & \\textbf{86.9} & \\textbf{9.1} \\\\\n    \\bottomrule\n  \\end{tabular}\n\\end{table}\n\nTable~\\ref{tab:results} summarises the results.\n\n\\section{Conclusion}\nSummarise the findings and the limits.\n\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n\n\\end{document}\n",
+            "mainTex": "\\documentclass[conference]{IEEEtran}\n\n\\usepackage{amsmath,amssymb}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\usepackage{cite}\n\\usepackage[hidelinks]{hyperref}\n\n\\begin{document}\n\n\\title{Paper Title: A Short, Specific Claim}\n\n\\author{\n  \\IEEEauthorblockN{First Author}\n  \\IEEEauthorblockA{Department, University\\\\\n  City, Country\\\\\n  first.author@example.org}\n  \\and\n  \\IEEEauthorblockN{Second Author}\n  \\IEEEauthorblockA{Department, University\\\\\n  City, Country\\\\\n  second.author@example.org}\n}\n\n\\maketitle\n\n\\begin{abstract}\nState the problem, the approach, the main result with a number, and why it matters, in about 150 words.\n\\end{abstract}\n\n\\begin{IEEEkeywords}\nfirst keyword, second keyword, third keyword\n\\end{IEEEkeywords}\n\n\\section{Introduction}\nMotivate the problem and list the contributions.\n\n\\begin{itemize}\n  \\item The first contribution.\n  \\item The second contribution.\n\\end{itemize}\n\n\\section{Related Work}\nPosition the paper against prior work~\\cite{example2024}.\n\n\\section{Method}\n\\label{sec:method}\nDescribe the approach. Equations are numbered:\n\\begin{equation}\n  \\mathcal{L}(\\theta) = \\sum_{i=1}^{n} \\ell\\bigl(f_\\theta(x_i), y_i\\bigr).\n  \\label{eq:loss}\n\\end{equation}\n\n\\section{Experiments}\nTable~\\ref{tab:results} summarises the results.\n\n\\begin{table}[htbp]\n  \\centering\n  \\caption{Main results. Best in bold.}\n  \\label{tab:results}\n  \\begin{tabular}{lcc}\n    \\toprule\n    Method & Accuracy (\\%) & Time (s) \\\\\n    \\midrule\n    Baseline & 81.2 & 12.4 \\\\\n    Ours & \\textbf{86.9} & \\textbf{9.1} \\\\\n    \\bottomrule\n  \\end{tabular}\n\\end{table}\n\n\\section{Conclusion}\nSummarise the findings and the limits.\n\n\\bibliographystyle{IEEEtran}\n\\bibliography{references}\n\n\\end{document}\n",
             "bibTex": "@inproceedings{example2024,\n  author = {Doe, Jane and Roe, Richard},\n  title = {An Example Reference},\n  booktitle = {Proceedings of an Example Conference},\n  year = {2024},\n  pages = {1--10}\n}\n"
           }
         ]
@@ -37,7 +37,7 @@
       "id": "latexdo.acm-article",
       "kind": "template",
       "name": "ACM Article",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "An ACM sigconf article in anonymous review mode with affiliations, keywords and ACM references, one switch from camera-ready.",
       "author": "LatexDo",
       "category": "templates",
@@ -55,7 +55,7 @@
             "name": "ACM Conference Article",
             "summary": "acmart sigconf article in anonymous review mode, with affiliations, keywords, results table and ACM references.",
             "files": "main.tex, references.bib",
-            "mainTex": "\\documentclass[sigconf,review,anonymous]{acmart}\n\n% Remove \"review,anonymous\" for the camera-ready version.\n\\setcopyright{none}\n\\settopmatter{printacmref=false}\n\n\\begin{document}\n\n\\title{Paper Title: A Short, Specific Claim}\n\n\\author{First Author}\n\\affiliation{%\n  \\institution{University}\n  \\city{City}\n  \\country{Country}}\n\\email{first.author@example.org}\n\n\\author{Second Author}\n\\affiliation{%\n  \\institution{Institute}\n  \\city{City}\n  \\country{Country}}\n\\email{second.author@example.org}\n\n\\begin{abstract}\nState the problem, the approach, the main result with a number, and why it matters.\n\\end{abstract}\n\n\\keywords{first keyword, second keyword, third keyword}\n\n\\maketitle\n\n\\section{Introduction}\nMotivate the problem and list the contributions.\n\n\\section{Related Work}\nPosition the paper against prior work~\\cite{example2024}.\n\n\\section{Approach}\n\\label{sec:approach}\nDescribe the system or method.\n\n\\section{Evaluation}\n\\begin{table}[t]\n  \\caption{Main results. Best in bold.}\n  \\label{tab:results}\n  \\begin{tabular}{lcc}\n    \\toprule\n    Method & Accuracy (\\%) & Latency (ms) \\\\\n    \\midrule\n    Baseline & 81.2 & 34 \\\\\n    Ours & \\textbf{86.9} & \\textbf{21} \\\\\n    \\bottomrule\n  \\end{tabular}\n\\end{table}\n\n\\section{Conclusion}\nSummarise the findings and the limits.\n\n\\begin{acks}\nAcknowledge funding and help here.\n\\end{acks}\n\n\\bibliographystyle{ACM-Reference-Format}\n\\bibliography{references}\n\n\\end{document}\n",
+            "mainTex": "\\documentclass[sigconf,review,anonymous]{acmart}\n\n% Remove \"review,anonymous\" for the camera-ready version.\n\\setcopyright{none}\n\\settopmatter{printacmref=false}\n\n\\begin{document}\n\n\\title{Paper Title: A Short, Specific Claim}\n\n\\author{First Author}\n\\affiliation{%\n  \\institution{University}\n  \\city{City}\n  \\country{Country}}\n\\email{first.author@example.org}\n\n\\author{Second Author}\n\\affiliation{%\n  \\institution{Institute}\n  \\city{City}\n  \\country{Country}}\n\\email{second.author@example.org}\n\n\\begin{abstract}\nState the problem, the approach, the main result with a number, and why it matters.\n\\end{abstract}\n\n\\keywords{first keyword, second keyword, third keyword}\n\n\\maketitle\n\n\\section{Introduction}\nMotivate the problem and list the contributions.\n\n\\section{Related Work}\nPosition the paper against prior work~\\cite{example2024}.\n\n\\section{Approach}\n\\label{sec:approach}\nDescribe the system or method.\n\n\\section{Evaluation}\nTable~\\ref{tab:results} summarises the results.\n\n\\begin{table}[htbp]\n  \\caption{Main results. Best in bold.}\n  \\label{tab:results}\n  \\begin{tabular}{lcc}\n    \\toprule\n    Method & Accuracy (\\%) & Latency (ms) \\\\\n    \\midrule\n    Baseline & 81.2 & 34 \\\\\n    Ours & \\textbf{86.9} & \\textbf{21} \\\\\n    \\bottomrule\n  \\end{tabular}\n\\end{table}\n\n\\section{Conclusion}\nSummarise the findings and the limits.\n\n\\begin{acks}\nAcknowledge funding and help here.\n\\end{acks}\n\n\\bibliographystyle{ACM-Reference-Format}\n\\bibliography{references}\n\n\\end{document}\n",
             "bibTex": "@inproceedings{example2024,\n  author = {Doe, Jane and Roe, Richard},\n  title = {An Example Reference},\n  booktitle = {Proceedings of an Example Conference},\n  year = {2024},\n  pages = {1--10}\n}\n"
           }
         ]
@@ -122,7 +122,7 @@
       "id": "latexdo.research-poster",
       "kind": "template",
       "name": "Research Poster",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "An A0 portrait conference poster built with tikzposter: title banner, two columns of blocks, an equation and a results table.",
       "author": "LatexDo",
       "category": "templates",
@@ -140,7 +140,7 @@
             "name": "Research Poster (A0)",
             "summary": "tikzposter A0 portrait poster with title banner, two columns of blocks, an equation and a results table.",
             "files": "main.tex",
-            "mainTex": "\\documentclass[25pt,a0paper,portrait]{tikzposter}\n\n\\usepackage{amsmath}\n\\usepackage{booktabs}\n\n\\title{Poster Title: The Main Finding in One Line}\n\\author{First Author, Second Author}\n\\institute{Department, University}\n\n\\usetheme{Simple}\n\\usecolorstyle{Default}\n\n\\begin{document}\n\n\\maketitle\n\n\\begin{columns}\n  \\column{0.5}\n  \\block{Motivation}{\n    Why the problem matters, in two or three sentences a visitor can read from two metres away.\n  }\n  \\block{Approach}{\n    The key idea:\n    \\[\n      \\hat{\\theta} = \\arg\\min_{\\theta} \\sum_{i} \\ell\\bigl(f_\\theta(x_i), y_i\\bigr)\n    \\]\n  }\n\n  \\column{0.5}\n  \\block{Results}{\n    \\begin{tabular}{lcc}\n      \\toprule\n      Method & Accuracy & Time \\\\\n      \\midrule\n      Baseline & 81.2 & 12.4 \\\\\n      Ours & \\textbf{86.9} & \\textbf{9.1} \\\\\n      \\bottomrule\n    \\end{tabular}\n  }\n  \\block{Take-home message}{\n    One sentence the visitor should remember.\n  }\n\\end{columns}\n\n\\block{References and contact}{\n  Paper link, code link, and an email address.\n}\n\n\\end{document}\n"
+            "mainTex": "\\documentclass[25pt,a0paper,portrait]{tikzposter}\n\n\\usepackage{amsmath}\n\\usepackage{booktabs}\n\n\\title{Poster Title: The Main Finding in One Line}\n\\author{First Author, Second Author}\n\\institute{Department, University}\n\n\\usetheme{Default}\n\\usecolorstyle{Default}\n\n\\begin{document}\n\n\\maketitle\n\n\\begin{columns}\n  \\column{0.5}\n  \\block{Motivation}{\n    Why the problem matters, in two or three sentences a visitor can read from two metres away.\n  }\n  \\block{Approach}{\n    The key idea:\n    \\[\n      \\hat{\\theta} = \\arg\\min_{\\theta} \\sum_{i} \\ell\\bigl(f_\\theta(x_i), y_i\\bigr)\n    \\]\n  }\n\n  \\column{0.5}\n  \\block{Results}{\n    \\centering\n    \\begin{tabular}{lcc}\n      \\toprule\n      Method & Accuracy & Time \\\\\n      \\midrule\n      Baseline & 81.2 & 12.4 \\\\\n      Ours & \\textbf{86.9} & \\textbf{9.1} \\\\\n      \\bottomrule\n    \\end{tabular}\n  }\n  \\block{Take-home message}{\n    One sentence the visitor should remember.\n  }\n\\end{columns}\n\n\\block{References and contact}{\n  Paper link, code link, and an email address.\n}\n\n\\end{document}\n"
           }
         ]
       }
