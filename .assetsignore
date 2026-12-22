@@ -6,6 +6,8 @@
 !/assets/
 !/assets/**
 !/board/
+!/board/**/
+!/board/**/index.html
 !/board/index.html
 !/volunteering/
 !/volunteering/**/

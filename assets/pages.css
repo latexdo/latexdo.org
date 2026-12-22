@@ -915,6 +915,7 @@ main.lx :is(a, button, summary):focus-visible {
 /* People (Board) */
 .lx-people {
   display: grid;
+  align-items: start;
   gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   padding-bottom: clamp(20px, 3vw, 40px);
@@ -938,7 +939,15 @@ main.lx :is(a, button, summary):focus-visible {
   object-fit: cover;
 }
 
-.lx-person h2 {
+main.lx .lx-committee > h2 {
+  margin-bottom: 20px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.lx-person h2,
+.lx-person h3 {
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.026em;
@@ -950,13 +959,15 @@ main.lx :is(a, button, summary):focus-visible {
   font-weight: 550;
 }
 
-.lx-person nav {
+.lx-person nav,
+.lx-person-links nav {
   display: flex;
   gap: 8px;
   margin-top: 12px;
 }
 
-.lx-person nav a {
+.lx-person nav a,
+.lx-person-links nav a {
   display: grid;
   width: 38px;
   height: 38px;
@@ -969,9 +980,36 @@ main.lx :is(a, button, summary):focus-visible {
     border-color 200ms var(--lx-ease);
 }
 
-.lx-person nav a:hover {
+.lx-person nav a:hover,
+.lx-person-links nav a:hover {
   border-color: var(--lx-ink);
   color: var(--lx-ink);
+}
+
+.lx-person :is(h2, h3) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lx-person :is(h2, h3) a:hover {
+  color: var(--lx-blue);
+}
+
+/* Profile page of one person (Board) */
+main.lx .lx-profile-hero {
+  padding: clamp(36px, 5vw, 72px) 0 0;
+}
+
+.lx-profile-hero h1 {
+  font-size: clamp(34px, 4.6vw, 56px);
+}
+
+.lx-profile-hero img {
+  width: 132px;
+  height: 132px;
+  margin-top: 14px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 /* Centered hero variant (404). */
