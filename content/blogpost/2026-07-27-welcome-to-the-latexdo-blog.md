@@ -3,6 +3,7 @@ title: "Welcome to the LatexDo Blog"
 description: "The first post on the LatexDo blog: where release notes, LaTeX writing workflows and editor decisions get written up as short, readable notes."
 date: "2026-07-27"
 author: "LatexDo"
+cover: "editor"
 tags:
   - LatexDo
   - Writing

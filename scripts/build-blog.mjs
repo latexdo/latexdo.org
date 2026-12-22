@@ -184,6 +184,8 @@ function loadPosts() {
       date: data.date,
       dateLabel: dateLabel.format(new Date(`${data.date}T00:00:00Z`)),
       author: String(data.author || "LatexDo"),
+      // A picture from assets/shots, shown on the blog index.
+      cover: slugify(data.cover || "editor"),
       tags: Array.isArray(data.tags) ? data.tags : [],
       path: `/blogpost/${year}/${slug}/`,
       minutes: Math.max(1, Math.round(stripMarkdown(body).split(" ").length / 220)),
@@ -229,14 +231,10 @@ function page({ path, title, description, content, graph, article = false, demos
 const tagList = (tags) => (tags.length ? `<ul class="lx-tags" aria-label="Tags">${tags.map((tag) => `<li>${escape(tag)}</li>`).join("")}</ul>` : "");
 const meta = (post) => `<time datetime="${post.date}">${post.dateLabel}</time> · ${post.minutes} min read`;
 const card = (post) => `
-        <article class="lx-row blog-card reveal">
+        <article class="lx-tile blog-card reveal">
+          <figure class="lx-shot"><img src="/assets/shots/${post.cover}.webp" alt="" width="1600" height="900" loading="lazy" /></figure>
           <p class="lx-num">${meta(post)}</p>
           <h2><a href="${post.path}">${escape(post.title)}</a></h2>
-          <div class="lx-row-body">
-            <p>${escape(post.description)}</p>
-            ${tagList(post.tags)}
-            <a class="lx-arrow" href="${post.path}" aria-label="Read ${escape(post.title)}">Read the post</a>
-          </div>
         </article>`;
 
 function listing(heading, lede, posts, years, currentYear) {
@@ -249,12 +247,10 @@ function listing(heading, lede, posts, years, currentYear) {
   return `
       <header class="lx-hero">
         ${currentYear ? '<a class="lx-back" href="/blogpost/">All posts</a>' : ""}
-        <p class="lx-label">Blog</p>
         <h1>${heading}</h1>
-        <p class="lx-lede">${lede}</p>
         ${archive}
       </header>
-      <section class="lx-rows" aria-label="Posts">
+      <section class="lx-wall" aria-label="Posts">
 ${posts.map(card).join("\n")}
       </section>
       <p class="blog-feed"><a class="lx-arrow" href="/blogpost/feed.xml">Follow with RSS</a></p>`;
@@ -279,8 +275,6 @@ function postPage(post, posts) {
           <a class="lx-back" href="/blogpost/">All posts</a>
           <p class="lx-label">${meta(post)}</p>
           <h1>${escape(post.title)}</h1>
-          <p class="lx-lede">${escape(post.description)}</p>
-          ${tagList(post.tags)}
         </header>
         <div class="blog-layout${toc ? "" : " no-toc"}">
           ${toc}
@@ -324,7 +318,7 @@ outputs.set(join(outputDirectory, "index.html"), page({
   path: "/blogpost/",
   title: "Blog",
   description: blogDescription,
-  content: listing("Notes from the people building LatexDo.", "Releases, how the editor and its AI work, and LaTeX writing workflows, written up as short readable posts.", posts, years),
+  content: listing("Blog", "Releases, how the editor and its AI work, and LaTeX writing workflows, written up as short readable posts.", posts, years),
   graph: [
     {
       "@type": "Blog",

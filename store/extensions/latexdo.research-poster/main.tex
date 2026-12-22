@@ -1,0 +1,50 @@
+\documentclass[25pt,a0paper,portrait]{tikzposter}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\title{Poster Title: The Main Finding in One Line}
+\author{First Author, Second Author}
+\institute{Department, University}
+
+\usetheme{Default}
+\usecolorstyle{Default}
+
+\begin{document}
+
+\maketitle
+
+\begin{columns}
+  \column{0.5}
+  \block{Motivation}{
+    Why the problem matters, in two or three sentences a visitor can read from two metres away.
+  }
+  \block{Approach}{
+    The key idea:
+    \[
+      \hat{\theta} = \arg\min_{\theta} \sum_{i} \ell\bigl(f_\theta(x_i), y_i\bigr)
+    \]
+  }
+
+  \column{0.5}
+  \block{Results}{
+    \centering
+    \begin{tabular}{lcc}
+      \toprule
+      Method & Accuracy & Time \\
+      \midrule
+      Baseline & 81.2 & 12.4 \\
+      Ours & \textbf{86.9} & \textbf{9.1} \\
+      \bottomrule
+    \end{tabular}
+  }
+  \block{Take-home message}{
+    One sentence the visitor should remember.
+  }
+\end{columns}
+
+\block{References and contact}{
+  Paper link, code link, and an email address.
+}
+
+\end{document}

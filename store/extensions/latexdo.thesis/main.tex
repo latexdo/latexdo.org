@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper,twoside,openright]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,inner=3cm,outer=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\usepackage{setspace}
+\onehalfspacing
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Thesis Title}
+\author{Your Name}
+\date{Month Year}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge\bfseries Thesis Title\par}
+  \vspace{1.5cm}
+  {\Large Your Name\par}
+  \vfill
+  A thesis submitted for the degree of\\
+  \emph{Doctor of Philosophy}\\[1em]
+  Department, University\\
+  Month Year
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Summarise the question, the approach and the main findings of the thesis.
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+Thank the people and funders who supported this work.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\label{ch:introduction}
+State the research questions and the structure of the thesis.
+
+\section{Contributions}
+\begin{enumerate}
+  \item The first contribution, presented in \cref{ch:background}.
+  \item The second contribution.
+\end{enumerate}
+
+\chapter{Background}
+\label{ch:background}
+\begin{definition}
+  A precise definition used throughout the thesis.
+\end{definition}
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+Answer the research questions and describe future work.
+
+\appendix
+\chapter{Additional Material}
+Supplementary proofs, tables and figures.
+
+\end{document}

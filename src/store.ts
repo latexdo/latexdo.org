@@ -13,6 +13,8 @@ const emptyMessage = document.querySelector<HTMLElement>("[data-store-empty]");
 const count = document.querySelector<HTMLElement>("[data-store-count]");
 const resetButton = document.querySelector<HTMLButtonElement>("[data-store-reset]");
 
+const liveMessage = document.querySelector<HTMLElement>("[data-store-live]");
+
 let category = "all";
 
 /** Keeps the filter in the address, so it can be shared and survives Back. */
@@ -42,7 +44,7 @@ function applyFilter(): void {
     shown += shelfShown;
   }
   if (emptyMessage) emptyMessage.hidden = shown > 0;
-  if (count) count.textContent = `${shown} extension${shown === 1 ? "" : "s"}`;
+  if (count) count.textContent = `${shown} item${shown === 1 ? "" : "s"}`;
   rememberFilter();
 }
 
@@ -124,6 +126,30 @@ if (search) {
     if ((event.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
     event.preventDefault();
     search.focus();
+  });
+}
+
+// A snippet's picture is a button: click it and the LaTeX is on the clipboard.
+for (const tile of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-copy-snippet]"))) {
+  const label = tile.querySelector<HTMLElement>("[data-copy-label]");
+  const code = tile.querySelector("code");
+  if (!label || !code) continue;
+  let timer = 0;
+  tile.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? "");
+      const needs = tile.dataset.needs;
+      label.textContent = needs ? `Copied · needs ${needs}` : "Copied";
+    } catch {
+      label.textContent = "Could not copy";
+    }
+    if (liveMessage) liveMessage.textContent = label.textContent;
+    tile.classList.add("is-copied");
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      label.textContent = "Copy";
+      tile.classList.remove("is-copied");
+    }, 2600);
   });
 }
 

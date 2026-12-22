@@ -1,0 +1,69 @@
+\documentclass[sigconf,review,anonymous]{acmart}
+
+% Remove "review,anonymous" for the camera-ready version.
+\setcopyright{none}
+\settopmatter{printacmref=false}
+
+\begin{document}
+
+\title{Paper Title: A Short, Specific Claim}
+
+\author{First Author}
+\affiliation{%
+  \institution{University}
+  \city{City}
+  \country{Country}}
+\email{first.author@example.org}
+
+\author{Second Author}
+\affiliation{%
+  \institution{Institute}
+  \city{City}
+  \country{Country}}
+\email{second.author@example.org}
+
+\begin{abstract}
+State the problem, the approach, the main result with a number, and why it matters.
+\end{abstract}
+
+\keywords{first keyword, second keyword, third keyword}
+
+\maketitle
+
+\section{Introduction}
+Motivate the problem and list the contributions.
+
+\section{Related Work}
+Position the paper against prior work~\cite{example2024}.
+
+\section{Approach}
+\label{sec:approach}
+Describe the system or method.
+
+\section{Evaluation}
+Table~\ref{tab:results} summarises the results.
+
+\begin{table}[htbp]
+  \caption{Main results. Best in bold.}
+  \label{tab:results}
+  \begin{tabular}{lcc}
+    \toprule
+    Method & Accuracy (\%) & Latency (ms) \\
+    \midrule
+    Baseline & 81.2 & 34 \\
+    Ours & \textbf{86.9} & \textbf{21} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Summarise the findings and the limits.
+
+\begin{acks}
+Acknowledge funding and help here.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
