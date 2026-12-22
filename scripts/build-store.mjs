@@ -27,54 +27,6 @@ const categories = {
   workflow: "Workflow",
 };
 
-// Plain-language names for what an extension turns on in LatexDo.
-const featureNames = {
-  acronymManagerEnabled: "Acronym manager",
-  autoFixCommon: "One-click fixes for common problems",
-  checkAbstractWordCount: "Abstract word count",
-  checkCodeLink: "Code availability link",
-  checkDatasetLink: "Dataset availability link",
-  checkEmbeddedFonts: "Embedded fonts check",
-  checkEvaluationMetrics: "Evaluation metrics reported",
-  checkFigureReferences: "Every figure is referenced",
-  checkHardwareDetails: "Hardware details reported",
-  checkHyperparameters: "Hyperparameters reported",
-  checkLicenseMentioned: "License mentioned",
-  checkPageCount: "Page limit check",
-  checkRandomSeeds: "Random seeds reported",
-  checkSectionsWithNoCitations: "Sections without citations",
-  checkTableReferences: "Every table is referenced",
-  checkType3Fonts: "Type 3 font check",
-  checkUncitedCitations: "Uncited bibliography entries",
-  checkUndefinedAcronym: "Undefined acronyms",
-  checkUnreferencedFigures: "Unreferenced figures",
-  citationAssistantEnabled: "Citation assistant",
-  conferenceCheckerEnabled: "Conference submission checker",
-  detectBrokenLinks: "Broken links",
-  detectDuplicateReferences: "Duplicate references",
-  detectMissingCitations: "Missing citations",
-  detectNotation: "Notation detection",
-  detectNotationConflicts: "Conflicting notation",
-  detectUndefinedNotation: "Undefined notation",
-  detectUnusedEntries: "Unused bibliography entries",
-  errorDoctorEnabled: "Compile error doctor",
-  explainErrors: "Plain-language compile errors",
-  importMetadataSources: "Reference metadata import",
-  notationManagerEnabled: "Notation manager",
-  pdfComplianceEnabled: "PDF compliance checks",
-  projectBibliographyEnabled: "Project bibliography",
-  reproducibilityEnabled: "Reproducibility checklist",
-  structureAssistantEnabled: "Structure assistant",
-  suggestCitationKeys: "Citation key suggestions",
-  suggestFixes: "Suggested fixes",
-  tableGeneratorEnabled: "Visual table builder",
-  tikzConverterAutoOpen: "Open the TikZ converter for new figures",
-  tikzConverterEnabled: "draw.io and image to TikZ converter",
-  warnOldCitations: "Old citation warnings",
-};
-const featureName = (flag) =>
-  featureNames[flag] ?? flag.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
-
 if (catalog?.schemaVersion !== 1 || !Array.isArray(catalog.extensions)) {
   throw new Error("store/extensions/catalog.json must be a schemaVersion 1 catalog.");
 }
@@ -118,10 +70,6 @@ function page(path, title, description, content, graph) {
     .replace("</body>", `  <script type="module" src="/assets/store.js"></script>\n  </body>`)
     .replace(/\{\{(title|description|path|content|jsonld)\}\}/g, (_, key) => values[key]);
 }
-const list = (items) => `<ul class="lx-list">${items.map((item) => `<li>${escape(item)}</li>`).join("\n")}</ul>`;
-const tags = (extension) => extension.tags?.length
-  ? `<ul class="lx-tags" aria-label="Tags">${extension.tags.map((tag) => `<li>${escape(tag)}</li>`).join("")}</ul>`
-  : "";
 const extensionPath = (extension) => `/store/extensions/${extension.id}/`;
 /** Search-result description: 70 to 165 characters, like every site page. */
 const pageDescription = (extension) => {
@@ -129,22 +77,6 @@ const pageDescription = (extension) => {
   return text.length >= 70 ? text : `${text} A free extension for the LatexDo LaTeX editor.`;
 };
 const kindLabel = (extension) => (extension.kind === "template" ? "Template" : "Snippet pack");
-
-/** What installing the extension adds, in plain words. */
-function additions(extension) {
-  const contributes = extension.contributes ?? {};
-  const items = [];
-  for (const [flag, enabled] of Object.entries(contributes.featureFlags ?? {})) {
-    if (enabled) items.push(featureName(flag));
-  }
-  for (const snippet of contributes.snippets ?? []) {
-    items.push(`Snippet: ${snippet.detail || snippet.label}`);
-  }
-  for (const template of contributes.templates ?? []) {
-    items.push(`Template: ${template.name || template.id}`);
-  }
-  return items;
-}
 
 // App icons: a glyph on a squircle tinted by category, like the App Store.
 const categoryTints = {
@@ -223,10 +155,9 @@ const card = (extension) => `
               ${icon(extension)}
               <div class="store-card-text">
                 <h3><a href="${extensionPath(extension)}">${escape(extension.name)}</a></h3>
-                <p class="store-card-sub">${escape(cardSub(extension))}</p>
-              </div>
+${extension.kind === "template" ? "" : `                <p class="store-card-sub">${escape(cardSub(extension))}</p>
+`}              </div>
             </div>
-            <p class="store-card-desc">${escape(extension.description)}</p>
           </article>`;
 
 const outputs = new Map();
@@ -235,24 +166,32 @@ const indexDescription =
 const ordered = Object.keys(categories)
   .map((category) => [category, catalog.extensions.filter((extension) => extension.category === category)])
   .filter(([, extensions]) => extensions.length);
-// Two full shelves read better than one nearly empty shelf per category; the
-// category switcher still narrows them down.
-const byCategory = ordered.flatMap(([, extensions]) => extensions);
-const shelves = [
-  ["templates", "Templates", "Start a document that already has the right shape.", byCategory.filter((extension) => extension.kind === "template")],
-  ["snippets", "Snippet packs", "Type a short name, press Tab, and get this.", byCategory.filter((extension) => extension.kind !== "template")],
-].filter(([, , , extensions]) => extensions.length);
+const inOrder = ordered.flatMap(([, extensions]) => extensions);
+const templateExtensions = inOrder.filter((extension) => extension.kind === "template");
+const packs = inOrder.filter((extension) => extension.kind !== "template");
+const snippetTotal = packs.reduce((total, pack) => total + (pack.contributes?.snippets?.length ?? 0), 0);
+
+/** The packages a snippet needs, read from its "Needs a, b and c." note. */
+const needs = (snippet) => snippet.documentation?.match(/[Nn]eeds (.+?)\.(?:\s|$)/)?.[1] ?? "";
+
+/** One snippet as a picture; clicking it copies the LaTeX. */
+function tile(extension, snippet) {
+  const image = previews.snippets[`${extension.id}/${snippet.label}`];
+  const name = (snippet.detail || snippet.label).replace(/\s*\([^)]*\)$/, "");
+  const search = [name, snippet.label, snippet.documentation ?? "", extension.name, categories[extension.category], ...(extension.tags ?? [])].join(" ").toLowerCase();
+  return `
+          <button class="store-tile" type="button" data-store-card data-category="${escape(extension.category)}" data-search="${escape(search)}" data-copy-snippet data-needs="${escape(needs(snippet))}">
+            <span class="store-tile-art tint-soft-${categoryTints[extension.category]}">${image
+              ? `<span class="store-paper">${picture(image, "", ' loading="lazy"')}</span>`
+              : `<span class="store-tile-code" aria-hidden="true">${escape(snippetText(snippet.insertText ?? "").trim().split("\n").slice(0, 4).join("\n"))}</span>`}</span>
+            <span class="store-tile-name">${escape(name)}</span>
+            <span class="store-tile-action" data-copy-label>Copy</span>
+            <code hidden>${escape(snippetText(snippet.insertText ?? "").trimEnd())}</code>
+          </button>`;
+}
 
 outputs.set(join(directory, "index.html"), page("/store/", "Extension Store", indexDescription, `
-      <header class="lx-hero store-hero">
-        <p class="lx-label">Store</p>
-        <h1>Templates and snippets for every kind of paper.</h1>
-        <p class="lx-lede">
-          Add a venue template, a thesis or a poster to LatexDo, or a pack of snippets for
-          plots, tables, algorithms and math. Every picture below is the real output.
-          Everything is free.
-        </p>
-      </header>
+      <h1 class="store-title">Store</h1>
       <div class="store-toolbar" data-store-toolbar>
         <label class="store-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -264,22 +203,31 @@ outputs.set(join(directory, "index.html"), page("/store/", "Extension Store", in
           <button type="button" role="radio" aria-checked="true" data-segment="all">All</button>
 ${ordered.map(([category]) => `          <button type="button" role="radio" aria-checked="false" data-segment="${category}">${escape(categories[category])}</button>`).join("\n")}
         </div>
-        <p class="store-count" role="status" data-store-count>${catalog.extensions.length} extensions</p>
+        <p class="store-count" role="status" data-store-count>${templateExtensions.length + snippetTotal} items</p>
       </div>
-${shelves.map(([key, title, lede, extensions]) => `
-      <section class="store-shelf" data-store-shelf aria-labelledby="shelf-${key}">
-        <h2 id="shelf-${key}">${escape(title)}</h2>
-        <p class="store-shelf-lede">${escape(lede)}</p>
-        <div class="store-grid">${extensions.map(card).join("")}
+
+      <section class="store-shelf" data-store-shelf aria-labelledby="shelf-templates">
+        <h2 id="shelf-templates">Templates</h2>
+        <div class="store-grid">${templateExtensions.map(card).join("")}
+        </div>
+      </section>
+${packs.map((pack) => `
+      <section class="store-shelf" data-store-shelf aria-labelledby="shelf-${escape(pack.id)}">
+        <div class="store-pack-head">
+          ${icon(pack)}
+          <h2 id="shelf-${escape(pack.id)}">${escape(pack.name)}</h2>
+          <a class="store-get" href="${extensionPath(pack)}" aria-label="Get ${escape(pack.name)}">Get</a>
+        </div>
+        <div class="store-tiles">${(pack.contributes?.snippets ?? []).map((snippet) => tile(pack, snippet)).join("")}
         </div>
       </section>`).join("\n")}
+      <p class="visually-hidden" role="status" data-store-live></p>
       <div class="store-empty" data-store-empty hidden>
         <p>Nothing matches your search.</p>
         <button class="store-get" type="button" data-store-reset>Show everything</button>
       </div>
       <section class="lx-close reveal" aria-labelledby="store-close">
-        <h2 id="store-close">Install from LatexDo</h2>
-        <p>Open the Extensions view in LatexDo, pick a pack and choose Install. Templates appear when you create a project; snippets appear as you type.</p>
+        <h2 id="store-close">Have them all inside LatexDo.</h2>
         <div class="lx-close-actions">
           <a class="lx-pill" href="/downloads/">Download LatexDo</a>
           <a class="lx-arrow" href="/store/extensions/catalog.json">Catalog (JSON)</a>
@@ -296,6 +244,14 @@ ${shelves.map(([key, title, lede, extensions]) => `
   breadcrumb([["Home", "/"], ["Store", "/store/"]]),
 ]));
 
+/** A template's files, ready to use without LatexDo too. */
+const templateFiles = (extension) => (extension.contributes?.templates ?? []).slice(0, 1).flatMap((template) => [
+  ["main.tex", template.mainTex],
+  ["references.bib", template.bibTex],
+]).filter(([, content]) => content);
+const downloads = (extension) => templateFiles(extension).map(([name], index) =>
+  `<a class="store-get${index ? "" : " is-primary"}" href="${extensionPath(extension)}${name}" download>${index ? name : `Download ${name}`}</a>`).join("\n            ");
+
 /** The compiled pages of a template. */
 function gallery(extension) {
   const pages = previews.pages[extension.id] ?? [];
@@ -311,9 +267,8 @@ function preview(extension) {
   const snippets = contributes.snippets ?? [];
   if (templates.length) {
     return `<section class="store-section reveal" aria-labelledby="preview-title">
-        <h2 id="preview-title">Preview</h2>
-        ${templates.map((template) => `${template.summary ? `<p class="store-section-lede">${escape(template.summary)}</p>` : ""}
-        ${gallery(extension)}
+        <h2 id="preview-title" class="visually-hidden">Preview</h2>
+        ${templates.map((template) => `${gallery(extension)}
         <h3 class="store-source-title">The source</h3>
         ${codeWindow("main.tex", template.mainTex ?? "")}`).join("")}
       </section>`;
@@ -354,7 +309,6 @@ function related(extension) {
 
 for (const extension of catalog.extensions) {
   const path = extensionPath(extension);
-  const added = additions(extension);
   outputs.set(join(directory, "extensions", extension.id, "index.html"), page(
     path, extension.name, pageDescription(extension), `
       <a class="lx-back store-back" href="/store/">Store</a>
@@ -363,34 +317,12 @@ for (const extension of catalog.extensions) {
         <div class="store-product-text">
           <h1>${escape(extension.name)}</h1>
           <p class="store-product-sub">${extension.kind === "template" ? "Template" : `${kindLabel(extension)} · ${escape(categories[extension.category])}`}</p>
-          <p class="store-product-by">${escape(extension.author)}</p>
           <div class="store-product-actions">
-            <a class="store-get is-primary" href="#install-title">Get</a>
-            <span class="store-price">Free · No account needed</span>
+            ${downloads(extension) || `<a class="store-get is-primary" href="#install-title">Get</a>`}
           </div>
         </div>
       </header>
-      <dl class="store-facts">
-        <div><dt>Price</dt><dd>Free</dd><dd class="store-fact-note">Open source</dd></div>
-        <div><dt>Category</dt><dd>${escape(categories[extension.category])}</dd><dd class="store-fact-note">${kindLabel(extension)}</dd></div>
-        <div><dt>Includes</dt><dd>${escape(includesLabel(extension))}</dd><dd class="store-fact-note">Added on install</dd></div>
-        <div><dt>Version</dt><dd>${escape(extension.version)}</dd><dd class="store-fact-note">${escape(extension.author)}</dd></div>
-        <div><dt>Works on</dt><dd>Mac, Windows, Linux</dd><dd class="store-fact-note">LatexDo desktop</dd></div>
-      </dl>
-      <p class="store-description">${escape(extension.description)}</p>
       ${preview(extension)}
-      ${added.length && !extension.contributes?.snippets?.length ? `<section class="store-section reveal"><h2>What it adds</h2>${list(added)}</section>` : ""}
-      ${extension.tags?.length ? `<section class="store-section reveal"><h2>Tags</h2>${tags(extension)}</section>` : ""}
-      <section class="store-section reveal">
-        <h2>Information</h2>
-        <dl class="store-info">
-          <div><dt>Provider</dt><dd>${escape(extension.author)}</dd></div>
-          <div><dt>Category</dt><dd>${escape(categories[extension.category])}</dd></div>
-          <div><dt>Version</dt><dd>${escape(extension.version)}</dd></div>
-          <div><dt>Identifier</dt><dd><code>${escape(extension.id)}</code></dd></div>
-          <div><dt>Price</dt><dd>Free</dd></div>
-        </dl>
-      </section>
       ${related(extension)}
       <section class="lx-close reveal" aria-labelledby="install-title">
         <h2 id="install-title">Install ${escape(extension.name)}</h2>
@@ -451,6 +383,11 @@ const updatedSitemap = sitemap.includes("<!-- Store: generated")
 for (const [path, html] of outputs) {
   mkdirSync(join(path, ".."), { recursive: true });
   writeFileSync(path, html);
+}
+for (const extension of catalog.extensions) {
+  for (const [name, content] of templateFiles(extension)) {
+    writeFileSync(join(extensionsDirectory, extension.id, name), content);
+  }
 }
 for (const path of obsolete) {
   unlinkSync(path);

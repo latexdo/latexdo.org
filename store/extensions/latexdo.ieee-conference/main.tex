@@ -1,0 +1,77 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Paper Title: A Short, Specific Claim}
+
+\author{
+  \IEEEauthorblockN{First Author}
+  \IEEEauthorblockA{Department, University\\
+  City, Country\\
+  first.author@example.org}
+  \and
+  \IEEEauthorblockN{Second Author}
+  \IEEEauthorblockA{Department, University\\
+  City, Country\\
+  second.author@example.org}
+}
+
+\maketitle
+
+\begin{abstract}
+State the problem, the approach, the main result with a number, and why it matters, in about 150 words.
+\end{abstract}
+
+\begin{IEEEkeywords}
+first keyword, second keyword, third keyword
+\end{IEEEkeywords}
+
+\section{Introduction}
+Motivate the problem and list the contributions.
+
+\begin{itemize}
+  \item The first contribution.
+  \item The second contribution.
+\end{itemize}
+
+\section{Related Work}
+Position the paper against prior work~\cite{example2024}.
+
+\section{Method}
+\label{sec:method}
+Describe the approach. Equations are numbered:
+\begin{equation}
+  \mathcal{L}(\theta) = \sum_{i=1}^{n} \ell\bigl(f_\theta(x_i), y_i\bigr).
+  \label{eq:loss}
+\end{equation}
+
+\section{Experiments}
+Table~\ref{tab:results} summarises the results.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Main results. Best in bold.}
+  \label{tab:results}
+  \begin{tabular}{lcc}
+    \toprule
+    Method & Accuracy (\%) & Time (s) \\
+    \midrule
+    Baseline & 81.2 & 12.4 \\
+    Ours & \textbf{86.9} & \textbf{9.1} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Summarise the findings and the limits.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

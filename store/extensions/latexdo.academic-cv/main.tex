@@ -1,0 +1,63 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{2pt}\hrule]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=2pt}
+
+% \entry{dates}{title}{place}{details}
+\newcommand{\entry}[4]{%
+  \textbf{#2} \hfill #1\\
+  \emph{#3}\\[-2pt]
+  \ifx\relax#4\relax\else{\small #4}\\\fi
+  \vspace{4pt}}
+
+\begin{document}
+
+{\LARGE\bfseries Your Name}\\[4pt]
+Position, Department, University\\
+\href{mailto:you@example.org}{you@example.org} \quad
+\href{https://orcid.org/0000-0000-0000-0000}{ORCID 0000-0000-0000-0000} \quad
+\href{https://example.org}{example.org}
+
+\section{Research Interests}
+Three to five research areas, in one or two lines.
+
+\section{Education}
+\entry{2020--2024}{PhD in Computer Science}{University, City}{Thesis: Title of the Thesis. Advisor: Name.}
+\entry{2018--2020}{MSc in Computer Science}{University, City}{}
+
+\section{Appointments}
+\entry{2024--present}{Postdoctoral Researcher}{Institute, City}{}
+
+\section{Publications}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.2em]
+  \item \textbf{Your Name}, Coauthor. Paper title. \emph{Venue}, 2024.
+  \item Coauthor, \textbf{Your Name}. Paper title. \emph{Journal}, 2023.
+\end{enumerate}
+
+\section{Grants and Awards}
+\begin{itemize}
+  \item Award or grant name, funder, 2024.
+\end{itemize}
+
+\section{Teaching}
+\begin{itemize}
+  \item Course name (teaching assistant), University, 2022--2023.
+\end{itemize}
+
+\section{Service}
+\begin{itemize}
+  \item Reviewer for Venue A, Venue B.
+\end{itemize}
+
+\end{document}
