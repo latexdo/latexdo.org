@@ -90,18 +90,69 @@
 }
 
 .fig-devices .fig-stage {
-  height: 52em;
+  height: 47em;
   font-size: 1cqw;
 }
 
-.dv-mac {
+/* A MacBook: bezel, screen, then the deck with its thumb notch. */
+.dv-book {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 73em;
+}
+
+.dv-lid {
+  position: relative;
+  width: 66em;
+  height: 44em;
+  margin: 0 auto;
+  padding: 1em 1em 1.3em;
+  border-radius: 2em 2em 0 0;
+  background: #1d1d1f;
+  box-shadow: inset 0 0 0 0.15em #3a3a3c;
+}
+
+.dv-lid::before {
+  position: absolute;
+  top: 0.35em;
+  left: 50%;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: #48484a;
+  content: "";
+}
+
+.dv-base {
+  position: relative;
+  height: 2.2em;
+  border-radius: 0.3em 0.3em 1.8em 1.8em;
+  background: linear-gradient(#e6e7ea, #c3c5ca 55%, #96989e);
+  box-shadow: 0 2.4em 4em -1.6em rgb(20 30 70 / 45%);
+}
+
+.dv-base::before {
   position: absolute;
   top: 0;
-  left: 0;
-  width: 70em;
-  height: 46em;
+  left: 50%;
+  width: 11em;
+  height: 0.8em;
+  border-radius: 0 0 0.8em 0.8em;
+  background: #a9abb1;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.dv-mac {
   display: flex;
+  height: 100%;
   flex-direction: column;
+}
+
+.dv-lid .dv-mac {
+  border-radius: 0.9em;
+  box-shadow: none;
 }
 
 .dv-body {
@@ -465,33 +516,13 @@
   content: "";
 }
 
-.fig-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 28px;
-  margin-top: clamp(18px, 2.4vw, 28px);
-  color: var(--lx-soft, #5d6470);
-  font-size: 14px;
-}
-
-.fig-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fig-legend span::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #1f5fe0;
-  content: "";
-}
-
-.fig-legend span.later::before {
-  border: 1.5px solid #9aa0ab;
-  background: none;
+.fig-line-caption {
+  margin-top: 1.4em;
+  color: #0b0c0f;
+  font-size: clamp(20px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: center;
 }
 
 /* ---------- Tiles (principles, programs) ---------- */
@@ -1030,24 +1061,6 @@
   .lx-row.has-fig .lx-row-body {
     grid-column: 1;
     grid-row: auto;
-  }
-}
-
-@media (max-width: 560px) {
-  /* On phones the device family shows the desktop app on its own, larger. */
-  .fig-devices .fig-stage {
-    height: 46em;
-  }
-
-  .fig-devices .dv-mac {
-    width: 100em;
-    height: 62em;
-    font-size: 0.74em;
-  }
-
-  .fig-devices .dv-tablet,
-  .fig-devices .dv-phone {
-    display: none;
   }
 }
 
