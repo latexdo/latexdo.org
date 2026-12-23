@@ -33,6 +33,13 @@ function externalLink(url, text) {
         ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text)
         : h("span", {}, text);
 }
+/** What the server said, with its code: "setup" means a setting is missing. */
+class ApiError extends Error {
+    constructor(message, code) {
+        super(message);
+        this.code = code;
+    }
+}
 async function api(path, method = "GET", body) {
     let response;
     try {
@@ -50,16 +57,28 @@ async function api(path, method = "GET", body) {
         throw new Error("Your login has expired. Reload the page to sign in again.");
     const answer = (await response.json().catch(() => null));
     if (!response.ok || !answer)
-        throw new Error(answer?.error ?? `The server answered ${response.status}.`);
+        throw new ApiError(answer?.error ?? `The server answered ${response.status}.`, answer?.code ?? null);
     return answer;
 }
 const errorNotice = (message, retry) => h("div", { class: "notice is-error", role: "alert" }, h("p", {}, message), retry ? h("button", { click: retry }, "Try again") : null);
 const card = (title, ...children) => h("section", { class: "card" }, h("h2", {}, title), ...children);
+const muted = (text) => h("p", { class: "muted" }, text);
+const plural = (count, one, many = `${one}s`) => `${number(count)} ${count === 1 ? one : many}`;
+const people = (count) => plural(count, "person", "people");
 const pill = (text, tone) => h("span", { class: `pill is-${tone}` }, text);
 const statusTones = { regressed: "bad", open: "warn", fixed: "good", ignored: "quiet" };
 const statusPill = (status) => pill(statusNames[status], statusTones[status]);
 function table(columns, rows) {
     return h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ...columns.map((column) => h("th", { scope: "col" }, column)))), h("tbody", {}, ...rows.map((row) => h("tr", {}, ...row.map((cell) => typeof cell === "number" ? h("td", { class: "number" }, number(cell)) : h("td", {}, cell)))))));
+}
+/** Reports by version or system, longest bar first. */
+function bars(rows) {
+    const highest = Math.max(...rows.map((row) => row.value), 1);
+    return h("ul", { class: "bars" }, ...rows.map((row) => {
+        const mark = h("span", { class: "bar-mark" });
+        mark.style.width = `${(row.value / highest) * 100}%`;
+        return h("li", {}, h("span", {}, row.label), h("span", { class: "bar-value" }, number(row.value)), h("span", { class: "bar-track" }, mark));
+    }));
 }
 const fact = (label, value, detail) => h("div", { class: "fact" }, h("span", { class: "fact-label" }, label), h("strong", {}, value), h("span", { class: "muted" }, detail));
 function save(name, type, content) {
@@ -140,75 +159,170 @@ function dailyChart(daily) {
 // --- Pages ----------------------------------------------------------------------
 const main = document.querySelector("#main");
 let visit = 0;
+function show(head, children) {
+    main.replaceChildren(h("div", { class: "page-head" }, h("div", {}, head.back ? h("a", { class: "back", href: head.back[0] }, `← ${head.back[1]}`) : null, h("h1", {}, head.title), head.about ? muted(head.about) : null), h("button", { click: () => void route(), title: "Load the newest data" }, "Refresh")), ...children.filter((child) => child !== null && child !== false));
+}
 /** Loads a page; a slower answer for a page already left is dropped. */
-async function page(title, load, render) {
+async function page(head, load, render) {
     const current = ++visit;
-    document.title = `${title} · LatexDo admin`;
-    main.replaceChildren(h("h1", {}, title), h("p", { class: "muted", role: "status" }, "Loading…"));
+    document.title = `${head.title} · LatexDo admin`;
+    show(head, [h("div", { class: "loading", role: "status" }, h("span", {}, "Loading…"))]);
     try {
         const data = await load();
-        if (current !== visit)
-            return;
-        main.replaceChildren(h("h1", {}, title), ...render(data).filter((child) => Boolean(child)));
+        if (current === visit)
+            show(head, render(data));
     }
     catch (error) {
-        if (current !== visit)
-            return;
-        main.replaceChildren(h("h1", {}, title), errorNotice(error.message, () => void route()));
+        if (current === visit)
+            show(head, [failure(error)]);
     }
 }
-function feedNotice(feed) {
-    if (!feed.data)
-        return errorNotice(`Update feed: ${feed.error}`);
-    const expires = Date.parse(feed.data.expiresAt);
-    const days = Math.floor((expires - Date.now()) / 86_400_000);
-    if (!Number.isFinite(expires) || expires <= Date.now()) {
-        return h("div", { class: "notice is-error", role: "alert" }, h("p", {}, h("strong", {}, "The update feed has expired. "), `Installed apps refuse updates since ${new Date(expires).toLocaleString("en")}. Renew it or publish a release.`));
-    }
-    return h("div", { class: `notice ${days < 7 ? "is-warning" : "is-good"}` }, h("p", {}, h("strong", {}, days < 7 ? "The update feed expires soon. " : "The update feed is valid. "), `LatexDo ${feed.data.version}, until ${date(expires)} (${days} days).`));
+/** A missing key is a step to do, not something broken. */
+function failure(error) {
+    const { message } = error;
+    if (error instanceof ApiError && error.code === "setup" && /GitHub|GITHUB/.test(message))
+        return githubSetup(message);
+    return errorNotice(message, () => void route());
 }
-const overviewPage = () => page("Overview", () => api("overview"), ({ email, services, feed, stats }) => {
-    document.querySelector("#who").textContent = email;
+const githubSetup = (reason) => h("section", { class: "card setup" }, h("h2", {}, "Connect GitHub"), muted("Once connected, you can turn a crash into a GitHub issue with one click, and follow issues, checks and downloads here."), h("ol", {}, h("li", {}, "Open the ", externalLink("https://github.com/organizations/latexdo/settings/apps/latexdo-bot", "latexdo-bot settings"), " on GitHub."), h("li", {}, "Under “Private keys”, choose “Generate a private key”. A .pem file is downloaded."), h("li", {}, "In a terminal, in the latexdo.org folder, save it with the command below. Use the name of your file.")), h("pre", {}, "npx wrangler secret put GITHUB_APP_PRIVATE_KEY < ~/Downloads/your-key-file.pem"), h("p", { class: "muted small" }, `Now: ${reason}`));
+function showAttention(count) {
+    const badge = document.querySelector("#attention");
+    badge.textContent = number(count);
+    badge.hidden = count === 0;
+    badge.setAttribute("aria-label", `${count} need attention`);
+}
+const needsAttention = (problem) => problem.status === "open" || problem.status === "regressed";
+function tasks({ feed, stats, services, githubConnected }) {
+    const list = [];
+    const crashes = (text) => h("a", { class: "button", href: "#/crashes", click: () => { filters.status = "attention"; } }, text);
+    for (const service of services.filter((entry) => !entry.ok)) {
+        list.push({ tone: "bad", title: `${service.name} is not answering`, text: service.detail });
+    }
+    if (feed.data) {
+        const expires = Date.parse(feed.data.expiresAt);
+        const days = Math.floor((expires - Date.now()) / 86_400_000);
+        if (!(expires > Date.now())) {
+            list.push({
+                tone: "bad",
+                title: "App updates are paused",
+                text: `${Number.isFinite(expires) ? `The update list expired on ${date(expires)}` : "The update list has no valid end date"}, so installed apps refuse it. Publishing the next release renews it.`,
+            });
+        }
+        else if (days < 7) {
+            list.push({ tone: "warn", title: "App updates stop soon", text: `The update list expires on ${date(expires)}. Publish a release or renew it before then.` });
+        }
+    }
+    else {
+        list.push({ tone: "bad", title: "The update list could not be read", text: feed.error ?? "No answer." });
+    }
+    if (stats.data) {
+        const { regressed, open } = stats.data.issuesByStatus;
+        if (regressed) {
+            list.push({ tone: "bad", title: `${plural(regressed, "crash", "crashes")} came back after a fix`, text: "The fix did not work for everyone.", link: crashes("See crashes") });
+        }
+        if (open) {
+            list.push({ tone: "warn", title: `${plural(open, "crash", "crashes")} to decide on`, text: "Mark each one fixed, ignore it, or send it to GitHub.", link: crashes("Review") });
+        }
+    }
+    else {
+        list.push({ tone: "bad", title: "Crash reports could not be read", text: stats.error ?? "No answer." });
+    }
+    if (!githubConnected) {
+        list.push({ tone: "warn", title: "GitHub is not connected", text: "One key is missing.", link: h("a", { class: "button", href: "#/github" }, "Connect") });
+    }
+    return list;
+}
+const taskView = (task) => h("li", { class: `task is-${task.tone}` }, h("span", { class: "task-mark", "aria-hidden": "true" }, task.tone === "bad" ? "!" : "•"), h("div", {}, h("strong", {}, task.title), h("p", { class: "muted" }, task.text)), task.link ?? null);
+function runPill(run) {
+    if (run.status !== "completed")
+        return pill(run.status.replace(/_/g, " "), "warn");
+    const failed = run.conclusion === "failure" || run.conclusion === "timed_out";
+    return pill(run.conclusion === "success" ? "Passed" : failed ? "Failed" : (run.conclusion ?? "done").replace(/_/g, " "), run.conclusion === "success" ? "good" : failed ? "bad" : "quiet");
+}
+/** GitHub answers slower than the rest, so it fills in on its own. */
+function githubCard() {
+    const body = h("div", {}, muted("Loading…"));
+    void api("github").then(({ issues, pulls, runs, releases }) => {
+        const release = releases[0];
+        const run = runs[0];
+        const row = (label, ...value) => [h("dt", {}, label), h("dd", {}, ...value)];
+        body.replaceChildren(h("dl", {}, ...row("Open issues", `${number(issues.length)}${issues.length === 100 ? "+" : ""}`), ...row("Pull requests", number(pulls.length)), ...(run ? row("Latest check", runPill(run), " ", externalLink(run.url, run.branch || run.name)) : []), ...(release ? row("Latest release", externalLink(release.url, release.name)) : []), ...(release ? row("Its downloads", number(release.downloads)) : [])), h("p", {}, h("a", { href: "#/github" }, "Open GitHub page")));
+    }, (error) => body.replaceChildren(muted(error.message)));
+    return card("GitHub", body);
+}
+const overviewPage = () => page({ title: "Home", about: "How LatexDo is doing, and what needs you." }, () => api("overview"), (overview) => {
+    const { services, feed, stats, githubConnected } = overview;
+    identify(overview);
     const data = stats.data;
+    const list = tasks(overview);
+    const sum = (days) => days.reduce((total, entry) => total + entry.reports, 0);
+    const week = data ? sum(data.daily.slice(-7)) : 0;
+    const before = data ? sum(data.daily.slice(-14, -7)) : 0;
+    const month = data ? sum(data.daily) : 0;
     return [
-        feedNotice(feed),
-        data
-            ? h("div", { class: "facts" }, fact("Reports, 30 days", number(data.daily.reduce((sum, entry) => sum + entry.reports, 0)), `${number(data.totals.reports)} in all`), fact("Open problems", number(data.issuesByStatus.open), "waiting for a fix"), fact("Came back", number(data.issuesByStatus.regressed), "reported again after a fix"), fact("People", number(data.totals.reporters), "sent at least one report"))
-            : errorNotice(`Crash reports: ${stats.error}`),
-        data ? card("Crash reports per day, last 30 days", dailyChart(data.daily)) : null,
-        card("Services", table(["Service", "State", "Answer time"], services.map((service) => [service.name, pill(service.detail, service.ok ? "good" : "bad"), service.ms === null ? "–" : `${service.ms} ms`]))),
+        h("section", { class: "card" }, h("h2", {}, "What needs you"), list.length
+            ? h("ul", { class: "tasks" }, ...list.map(taskView))
+            : h("div", { class: "notice is-good" }, h("p", {}, h("strong", {}, "All good. "), "Nothing needs you right now."))),
+        data &&
+            h("div", { class: "facts" }, fact("Crash reports, 7 days", number(week), week === before ? "same as the week before" : `${number(Math.abs(week - before))} ${week > before ? "more" : "fewer"} than the week before`), fact("Need attention", number(data.issuesByStatus.open + data.issuesByStatus.regressed), `${number(data.issuesByStatus.regressed)} came back after a fix`), fact("People affected", number(data.totals.reporters), "sent at least one report, ever"), fact("Fixed", number(data.issuesByStatus.fixed), `${number(data.issuesByStatus.ignored)} ignored`)),
+        data &&
+            h("div", { class: "columns" }, h("div", { class: "stack" }, card("Crash reports per day", month ? dailyChart(data.daily) : h("p", { class: "empty" }, "No crash report in the last 30 days.")), month
+                ? card("Most reported, last 30 days", h("ul", { class: "links" }, ...data.top.slice(0, 5).map((row) => h("li", {}, h("a", { href: `#/crashes/${row.fingerprint}` }, row.title), h("span", { class: "meta" }, statusPill(row.status), h("span", {}, plural(row.reports, "report")))))))
+                : null), h("div", { class: "stack" }, card("Services", h("dl", {}, ...services.flatMap((service) => [
+                h("dt", {}, service.name),
+                h("dd", {}, pill(service.ok ? "Online" : "Down", service.ok ? "good" : "bad"), service.ms === null ? null : h("span", { class: "muted" }, ` ${service.ms} ms`)),
+            ]), ...(feed.data ? [h("dt", {}, "Offered to users"), h("dd", {}, `LatexDo ${feed.data.version}`)] : []))), githubConnected ? githubCard() : null, month
+                ? card("Where it happens", h("h3", {}, "System"), bars(data.byPlatform.map((row) => ({ label: platformNames[row.key] ?? row.key, value: row.reports }))), h("h3", {}, "LatexDo version"), bars(data.byVersion.slice(0, 5).map((row) => ({ label: row.key, value: row.reports }))))
+                : null)),
     ];
 });
-const filters = { status: "attention", text: "" };
-const crashesPage = () => page("Crash reports", () => api("problems"), ({ problems, total }) => {
+/** The name in the side bar and the number next to Crashes, on every page. */
+function identify({ email, stats }) {
+    document.querySelector("#who").textContent = email;
+    if (stats.data)
+        showAttention(stats.data.issuesByStatus.open + stats.data.issuesByStatus.regressed);
+}
+const filters = { status: "attention", text: "", sort: "newest" };
+const orders = {
+    newest: ["Newest first", (a, b) => b.lastSeen - a.lastSeen],
+    people: ["Most people", (a, b) => b.reporters - a.reporters || b.reports - a.reports],
+    reports: ["Most reports", (a, b) => b.reports - a.reports],
+};
+const crashesPage = () => page({ title: "Crashes", about: "Each line is one problem, however many times it was reported." }, () => api("problems"), ({ problems, total }) => {
+    const matches = (problem, status) => status === "all" || (status === "attention" ? needsAttention(problem) : problem.status === status);
+    showAttention(problems.filter(needsAttention).length);
     const list = h("div", { class: "problems" });
+    const tabs = Object.entries({ attention: "Needs attention", fixed: "Fixed", ignored: "Ignored", all: "All" }).map(([value, label]) => h("button", { "data-status": value, click: () => { filters.status = value; draw(); } }, `${label} `, h("span", { class: "muted" }, number(problems.filter((problem) => matches(problem, value)).length))));
     const draw = () => {
+        for (const tab of tabs)
+            tab.setAttribute("aria-pressed", String(tab.dataset.status === filters.status));
         const query = filters.text.trim().toLowerCase();
-        const visible = problems.filter((problem) => (filters.status === "all" ||
-            (filters.status === "attention" ? problem.status === "open" || problem.status === "regressed" : problem.status === filters.status)) &&
-            `${problem.title} ${problem.kind} ${problem.lastVersion} ${problem.fingerprint}`.toLowerCase().includes(query));
-        list.replaceChildren(...visible.map((problem) => h("a", { href: `#/crashes/${problem.fingerprint}`, class: "problem" }, h("span", { class: "problem-title" }, problem.title), h("span", { class: "meta" }, statusPill(problem.status), h("span", {}, `${number(problem.reports)} reports`), h("span", {}, problem.reporters === 1 ? "1 person" : `${number(problem.reporters)} people`), h("span", {}, problem.lastVersion), time(problem.lastSeen), problem.githubIssue ? h("span", {}, "On GitHub") : null))));
+        const visible = problems
+            .filter((problem) => matches(problem, filters.status) && `${problem.title} ${problem.kind} ${problem.lastVersion} ${problem.fingerprint}`.toLowerCase().includes(query))
+            .sort(orders[filters.sort][1]);
+        list.replaceChildren(...visible.map((problem) => h("a", { href: `#/crashes/${problem.fingerprint}`, class: `problem is-${statusTones[problem.status]}` }, h("span", { class: "problem-title" }, problem.title), h("span", { class: "problem-count" }, h("strong", {}, number(problem.reporters)), problem.reporters === 1 ? " person" : " people"), h("span", { class: "meta" }, statusPill(problem.status), h("span", {}, kindText(problem.kind)), h("span", {}, plural(problem.reports, "report")), h("span", {}, `LatexDo ${problem.lastVersion}`), time(problem.lastSeen), problem.githubIssue ? h("span", {}, "On GitHub") : null))));
         if (!visible.length) {
-            list.append(h("p", { class: "muted" }, problems.length ? "No problem matches." : "No crash reports yet."));
+            list.append(h("p", { class: "empty" }, !problems.length ? "No crash reports yet." : query ? "No crash matches your search." : filters.status === "attention" ? "Nothing needs attention. Well done." : "Nothing here."));
         }
     };
-    const status = h("select", { "aria-label": "Status", change: () => { filters.status = status.value; draw(); } }, ...Object.entries({ attention: "Need attention", all: "All", ...statusNames }).map(([value, label]) => h("option", { value, selected: value === filters.status }, label)));
+    const sort = h("select", { "aria-label": "Order", change: () => { filters.sort = sort.value; draw(); } }, ...Object.entries(orders).map(([value, [label]]) => h("option", { value, selected: value === filters.sort }, label)));
     const search = h("input", {
         type: "search",
-        placeholder: "Search",
-        "aria-label": "Search problems",
+        placeholder: "Search crashes",
+        "aria-label": "Search crashes",
         value: filters.text,
         input: () => { filters.text = search.value; draw(); },
     });
     const message = h("span", { class: "muted", role: "status" });
     const sync = h("button", {
+        title: "Reopens the GitHub issues of crashes that came back. This also happens by itself every 30 minutes.",
         click: async () => {
             sync.disabled = true;
             message.textContent = "Checking GitHub…";
             try {
                 const { reopened, errors } = await api("sync", "POST", {});
                 message.textContent = [
-                    reopened.length ? `Reopened ${reopened.map((issue) => `#${issue}`).join(", ")}.` : "GitHub is up to date.",
+                    reopened.length ? `Reopened ${reopened.map((issue) => `#${issue}`).join(", ")}.` : errors.length ? "" : "GitHub is up to date.",
                     ...errors,
                 ].join(" ");
             }
@@ -220,11 +334,25 @@ const crashesPage = () => page("Crash reports", () => api("problems"), ({ proble
     }, "Sync with GitHub");
     draw();
     return [
-        h("div", { class: "toolbar" }, status, search, sync, message),
-        total > problems.length ? h("p", { class: "muted" }, `Showing the newest ${number(problems.length)} of ${number(total)} problems.`) : null,
+        h("div", { class: "toolbar" }, h("div", { class: "tabs", role: "group", "aria-label": "Status" }, ...tabs), search, sort, sync, message),
+        total > problems.length ? muted(`Showing the newest ${number(problems.length)} of ${number(total)} problems.`) : null,
         list,
     ];
 });
+const kindTexts = {
+    "fatal-startup": "LatexDo could not start",
+    "previous-session-crash": "LatexDo closed by itself",
+    "request-error": "An action failed",
+    "uncaught-exception": "Error in the background",
+    "unhandled-rejection": "Error in the background",
+    "renderer-load-failure": "The window did not load",
+    "renderer-process-gone": "The window crashed",
+    "child-process-gone": "A helper program crashed",
+    "renderer-error": "Error in the window",
+    "renderer-unhandled-rejection": "Error in the window",
+    "renderer-react-error": "Part of the window disappeared",
+};
+const kindText = (kind) => kindTexts[kind] ?? kind;
 function sampleView(sample, open) {
     const env = sample.environment;
     const heading = `${sample.error.name}: ${sample.error.message}`;
@@ -252,6 +380,7 @@ function mismatch(problem, issue) {
     return null;
 }
 function problemPage(fingerprint) {
+    const head = { title: "Crash", back: ["#/crashes", "All crashes"] };
     const render = (data, notice = null) => {
         const { problem, samples, github } = data;
         const message = h("div", { role: "status" });
@@ -266,8 +395,10 @@ function problemPage(fingerprint) {
             try {
                 const done = await work();
                 const fresh = await api(`problems/${fingerprint}`);
-                if (current === visit)
-                    main.replaceChildren(h("h1", {}, "Crash report"), ...render(fresh, done).filter((child) => Boolean(child)));
+                if (current !== visit)
+                    return;
+                show(head, render(fresh, done));
+                void api("overview").then(identify, () => undefined);
             }
             catch (error) {
                 message.replaceChildren(errorNotice(error.message));
@@ -295,61 +426,68 @@ function problemPage(fingerprint) {
             await api(`problems/${fingerprint}/issue`, "PUT", { link: value });
             return good(value ? "Linked." : "Unlinked. The issue itself is unchanged.");
         };
+        const details = h("button", {
+            click: async () => {
+                const sample = samples[0];
+                const text = [
+                    problem.title,
+                    `${kindText(problem.kind)} (${problem.kind}), ${plural(problem.reports, "report")} from ${people(problem.reporters)}, LatexDo ${problem.firstVersion} to ${problem.lastVersion}`,
+                    ...(sample ? [`${platformNames[sample.environment.platform] ?? sample.environment.platform} ${sample.environment.osVersion}, Electron ${sample.environment.electron}`, "", sample.error.stack ?? `${sample.error.name}: ${sample.error.message}`] : []),
+                ].join("\n");
+                details.textContent = await navigator.clipboard.writeText(text).then(() => "Copied", () => "Could not copy");
+                setTimeout(() => { details.textContent = "Copy error"; }, 2_000);
+            },
+        }, "Copy error");
         return [
-            h("p", {}, h("a", { href: "#/crashes" }, "← All crash reports")),
-            h("section", { class: "card" }, h("h2", {}, problem.title), h("p", { class: "meta" }, statusPill(problem.status), h("span", {}, problem.kind), problem.fixedIn ? h("span", {}, `Fixed in ${problem.fixedIn}`) : null, h("code", {}, problem.fingerprint)), h("div", { class: "facts" }, fact("Reports", number(problem.reports), `${number(problem.occurrences)} occurrences`), fact("People", number(problem.reporters), "distinct installs"), fact("Versions", problem.lastVersion, problem.firstVersion === problem.lastVersion ? "only this one" : `since ${problem.firstVersion}`), fact("Last seen", ago(problem.lastSeen), `first on ${date(problem.firstSeen)}`)), message, apart ? h("div", { class: "notice is-warning" }, h("p", {}, apart)) : null, h("h3", {}, "Decide"), h("div", { class: "toolbar" }, version, button("Mark fixed", async () => {
+            h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", {}, problem.title), details), h("p", { class: "meta" }, statusPill(problem.status), h("span", {}, kindText(problem.kind)), problem.fixedIn ? h("span", {}, `Fixed in ${problem.fixedIn}`) : null), h("div", { class: "facts" }, fact("People", number(problem.reporters), "had this problem"), fact("Reports", number(problem.reports), `it happened ${plural(problem.occurrences, "time")}`), fact("Version", problem.lastVersion, problem.firstVersion === problem.lastVersion ? "only this one" : `since ${problem.firstVersion}`), fact("Last seen", ago(problem.lastSeen), `first on ${date(problem.firstSeen)}`)), message),
+            apart ? h("div", { class: "notice is-warning" }, h("p", {}, apart)) : null,
+            h("div", { class: "columns" }, h("section", { class: "card samples" }, h("h2", {}, samples.length ? `Latest reports (${samples.length})` : "Latest reports"), ...(samples.length ? samples.map((sample, index) => sampleView(sample, index === 0)) : [muted("Single reports are deleted after 180 days; the counts stay.")]), h("p", { class: "muted small" }, "Crash ID ", h("code", {}, problem.fingerprint))), h("div", { class: "stack" }, card("Your decision", h("label", { class: "field" }, "Fixed in version", version), h("p", { class: "muted small" }, "Leave it empty for the next build. People who report it again are told to update."), h("div", { class: "toolbar" }, button("Mark fixed", async () => {
                 const value = version.value.trim();
                 if (value && !/^\d+\.\d+\.\d+$/.test(value))
                     throw new Error("Enter a version like 2.0.1, or leave it empty for the next build.");
                 return triage("fixed", value || null, value ? `Marked fixed in ${value}.` : "Marked fixed for the next build.");
-            }, true), problem.status === "ignored" && !apart ? null : button("Ignore", () => triage("ignored", null, "Ignored.")), problem.status === "open" && !apart ? null : button("Reopen", () => triage("open", null, "Reopened."))), h("p", { class: "muted" }, "People who report it again are told to update to the version you enter. The linked GitHub issue is closed or reopened with it."), h("h3", {}, "GitHub"), github.issue
-                ? h("p", { class: "meta" }, externalLink(github.issue.url, `#${github.issue.number} ${github.issue.title}`), pill(github.issue.state === "open" ? "Open" : github.issue.reason === "not_planned" ? "Not planned" : "Closed", github.issue.state === "open" ? "warn" : "good"))
+            }, true), problem.status === "ignored" && !apart ? null : button("Ignore", () => triage("ignored", null, "Ignored.")), problem.status === "open" && !apart ? null : button("Reopen", () => triage("open", null, "Reopened.")))), card("GitHub issue", github.issue
+                ? h("p", {}, externalLink(github.issue.url, `#${github.issue.number} ${github.issue.title}`), " ", pill(github.issue.state === "open" ? "Open" : github.issue.reason === "not_planned" ? "Not planned" : "Closed", github.issue.state === "open" ? "warn" : "good"))
                 : github.error
-                    ? errorNotice(`GitHub: ${github.error}`)
-                    : null, h("div", { class: "toolbar" }, problem.githubIssue
+                    ? errorNotice(github.error)
+                    : muted("Not on GitHub yet."), problem.githubIssue
                 ? null
                 : button("Create GitHub issue", async () => {
                     if (!confirm("This opens a public issue with the error, stack trace and versions. Private notes are left out. Continue?"))
                         return null;
                     const result = await api(`problems/${fingerprint}/issue`, "POST", {});
                     return good(result.created ? `Created issue #${result.issue.number}.` : `Issue #${result.issue.number} already existed: linked it.`);
-                }, true), link, button("Save link", () => {
-                const value = link.value.trim();
-                return saveLink(value || null)();
-            }), problem.githubIssue ? button("Unlink", saveLink(null)) : null)),
-            card(`Newest samples (${samples.length})`, ...(samples.length ? samples.map((sample, index) => sampleView(sample, index === 0)) : [h("p", { class: "muted" }, "Samples are deleted after 180 days; the counts stay.")])),
+                }, true), h("details", { class: "more" }, h("summary", {}, problem.githubIssue ? "Change the link" : "Use an issue that exists"), h("div", { class: "toolbar" }, link, button("Save link", () => saveLink(link.value.trim() || null)()), problem.githubIssue ? button("Unlink", saveLink(null)) : null))))),
         ];
     };
-    return page("Crash report", () => api(`problems/${fingerprint}`), (data) => render(data));
+    return page(head, () => api(`problems/${fingerprint}`), (data) => render(data));
 }
-const githubPage = () => page("GitHub", () => api("github"), ({ repository, issues, pulls, runs, releases }) => {
-    const none = (text) => h("p", { class: "muted" }, text);
-    const result = (run) => run.status !== "completed"
-        ? pill(run.status.replace(/_/g, " "), "warn")
-        : pill(run.conclusion ?? "done", run.conclusion === "success" ? "good" : run.conclusion === "failure" || run.conclusion === "timed_out" ? "bad" : "quiet");
+const githubPage = () => page({ title: "GitHub", about: "Issues, checks and downloads of the LatexDo app." }, () => api("github"), ({ repository, issues, pulls, runs, releases }) => {
+    const finished = runs.find((run) => run.status === "completed");
     return [
-        h("p", { class: "muted" }, externalLink(`https://github.com/${repository}`, repository)),
+        h("div", { class: "facts" }, fact("Open issues", `${number(issues.length)}${issues.length === 100 ? "+" : ""}`, `${number(issues.filter((issue) => issue.labels.includes("crash-report")).length)} from crash reports`), fact("Pull requests", number(pulls.length), "waiting to be merged"), fact("Latest check", finished ? (finished.conclusion === "success" ? "Passed" : finished.conclusion === "failure" ? "Failed" : (finished.conclusion ?? "–").replace(/_/g, " ")) : "–", finished ? `on ${finished.branch}` : "no finished check"), fact("Downloads", number(releases.reduce((sum, release) => sum + release.downloads, 0)), `last ${plural(releases.length, "release")}`)),
         card(`Open issues (${issues.length}${issues.length === 100 ? "+" : ""})`, issues.length
             ? table(["Issue", "Labels", "By", "Opened"], issues.map((issue) => [externalLink(issue.url, `#${issue.number} ${issue.title}`), issue.labels.join(", "), issue.author, time(issue.createdAt)]))
-            : none("No open issue.")),
+            : muted("No open issue.")),
         card(`Open pull requests (${pulls.length})`, pulls.length
             ? table(["Pull request", "Branch", "By", "Updated"], pulls.map((pull) => [externalLink(pull.url, `#${pull.number} ${pull.title}${pull.draft ? " (draft)" : ""}`), pull.branch, pull.author, time(pull.updatedAt)]))
-            : none("No open pull request.")),
-        card("Latest workflow runs", runs.length
-            ? table(["Run", "Branch", "Result", "Started"], runs.map((run) => [externalLink(run.url, `${run.name}: ${run.title}`), run.branch, result(run), time(run.createdAt)]))
-            : none("No run yet.")),
+            : muted("No open pull request.")),
+        card("Latest checks", runs.length
+            ? table(["Check", "Branch", "Result", "Started"], runs.map((run) => [externalLink(run.url, `${run.name}: ${run.title}`), run.branch, runPill(run), time(run.createdAt)]))
+            : muted("No check yet.")),
         card("Releases", releases.length
             ? table(["Release", "Published", "Downloads"], releases.map((release) => [externalLink(release.url, release.name), date(release.publishedAt), release.downloads]))
-            : none("No release yet.")),
+            : muted("No release yet.")),
+        h("p", {}, externalLink(`https://github.com/${repository}`, `Open ${repository} on GitHub`)),
     ];
 });
 let reportDays = 30;
-const reportPage = () => page("Reports", () => api(`report?days=${reportDays}`), (data) => {
+const reportPage = () => page({ title: "Reports", about: "A summary to print, send or keep." }, () => api(`report?days=${reportDays}`), (data) => {
     const report = writeReport(data);
     const name = `latexdo-report-${data.since}-${reportDays}d`;
     const range = h("select", { "aria-label": "Period", change: () => { reportDays = Number(range.value); void reportPage(); } }, ...[7, 30, 90].map((days) => h("option", { value: String(days), selected: days === reportDays }, `Last ${days} days`)));
     return [
-        h("div", { class: "toolbar" }, range, h("button", { class: "primary", click: () => window.print() }, "Print or save as PDF"), h("button", { click: () => save(`${name}.md`, "text/markdown", reportMarkdown(report)) }, "Download Markdown"), h("button", { click: () => save(`latexdo-problems-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv", problemsCsv(data.problems)) }, "Download all problems (CSV)")),
+        h("div", { class: "toolbar" }, range, h("button", { class: "primary", click: () => window.print() }, "Save as PDF or print"), h("button", { click: () => save(`${name}.md`, "text/markdown", reportMarkdown(report)) }, "Download as text (Markdown)"), h("button", { click: () => save(`latexdo-problems-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv", problemsCsv(data.problems)) }, "Download for Excel (CSV)")),
         h("article", { class: "card report" }, h("h2", {}, report.title), h("p", { class: "muted" }, report.period), h("div", { class: "facts" }, ...report.facts.map((entry) => fact(entry.label, entry.value, entry.detail))), dailyChart(data.stats.daily), ...report.sections.flatMap((section) => [
             h("h3", {}, section.title),
             section.rows.length
@@ -386,3 +524,6 @@ window.addEventListener("hashchange", () => {
     void route();
 });
 void route();
+// Home fills the side bar itself; the other pages need it too.
+if (/^#\/./.test(location.hash))
+    void api("overview").then(identify, () => undefined);

@@ -10,15 +10,26 @@
     <script type="module" src="/assets/admin/app.js"></script>
   </head>
   <body>
-    <header class="bar">
-      <a class="brand" href="#/"><img src="/assets/icon.svg" alt="" width="28" height="28" />LatexDo admin</a>
+    <header class="side">
+      <a class="brand" href="#/"><img src="/assets/icon.svg" alt="" width="30" height="30" /><span>LatexDo <small>Admin</small></span></a>
       <nav aria-label="Admin">
-        <a href="#/" data-section="">Overview</a>
-        <a href="#/crashes" data-section="crashes">Crash reports</a>
-        <a href="#/github" data-section="github">GitHub</a>
-        <a href="#/reports" data-section="reports">Reports</a>
+        <a href="#/" data-section="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>Home
+        </a>
+        <a href="#/crashes" data-section="crashes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.5" /></svg>Crashes<span class="count" id="attention" hidden></span>
+        </a>
+        <a href="#/github" data-section="github">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M8 6h5a3 3 0 0 1 3 3v2" /><circle cx="6" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="16" cy="13" r="2" /></svg>GitHub
+        </a>
+        <a href="#/reports" data-section="reports">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5" /></svg>Reports
+        </a>
       </nav>
-      <span class="account"><span id="who"></span> <a href="/cdn-cgi/access/logout">Sign out</a></span>
+      <div class="account">
+        <span id="who"></span>
+        <span><a href="/" target="_blank" rel="noopener">Website</a><a href="/cdn-cgi/access/logout">Sign out</a></span>
+      </div>
     </header>
     <main id="main"><noscript>The admin console needs JavaScript.</noscript></main>
   </body>
