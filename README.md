@@ -68,6 +68,42 @@ Setup (once): in the Cloudflare dashboard, open Turnstile, add a widget for
 store the secret key with `npx wrangler secret put TURNSTILE_SECRET_KEY`. Until
 both are set, the buttons say the addresses are unavailable.
 
+## Admin console
+
+`https://latexdo.org/admin/` shows the health of the services and the update
+feed, triages crash reports, keeps their GitHub issues in step, and writes
+reports (PDF, Markdown, CSV). The page is `admin/` and `src/admin/`; its API and
+login check are `worker/admin/`. It fits in Cloudflare's free plan.
+
+- **Deciding on a crash** (fixed, ignored, reopened) closes or reopens its issue.
+- **Create GitHub issue** first looks for one that already has the problem's
+  fingerprint. The issue is public: people's private notes are left out.
+- **A crash that comes back** after its fix reopens its issue, checked every
+  30 minutes. An issue closed on GitHub is pointed out, not copied: only you know
+  which version has the fix.
+
+Setup (once). Until all of it is done, `/admin/` answers 503 and shows nothing.
+
+1. Cloudflare dashboard → Zero Trust → Access → Applications: add a self-hosted
+   application for `latexdo.org`, path `admin`, with a policy that allows your
+   email address. Copy its Audience (AUD) tag.
+2. Store the settings as secrets (this repository is public). Each command asks
+   for the value:
+
+   ```sh
+   npx wrangler secret put ACCESS_TEAM_DOMAIN     # yourteam.cloudflareaccess.com
+   npx wrangler secret put ACCESS_AUD
+   npx wrangler secret put ADMIN_EMAILS           # comma separated
+   npx wrangler secret put REPORTS_ADMIN_TOKEN    # ADMIN_TOKEN of reports.latexdo.org
+   npx wrangler secret put GITHUB_APP_ID          # the latexdo-bot App
+   npx wrangler secret put GITHUB_APP_PRIVATE_KEY < latexdo-bot.private-key.pem
+   ```
+
+3. The App must be installed on `latexdo/latexdo-desktop` with Issues (write),
+   and Pull requests, Actions and Contents (read).
+
+`npm run test:admin` tests all of it against in-memory services.
+
 ## Deploy
 
 GitHub Actions validates this repository and deploys `main` to Cloudflare Workers with Wrangler. The Workers static assets deployment is configured in `wrangler.jsonc`.

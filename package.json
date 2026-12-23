@@ -18,8 +18,9 @@
     "check:seo": "node scripts/check-seo.mjs",
     "dev": "serve -l 8787 .",
     "preview": "serve -l 8787 .",
-    "test": "npm run typecheck && npm run build && npm run check:product-demo && npm run check:volunteering && npm run check:footers && npm run check:downloads && npm run check:seo",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run typecheck && npm run build && npm run check:product-demo && npm run check:volunteering && npm run check:footers && npm run check:downloads && npm run check:seo && npm run test:admin",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p worker/tsconfig.json",
+    "test:admin": "node --test worker/test/*.test.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

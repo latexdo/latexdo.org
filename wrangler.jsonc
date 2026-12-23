@@ -3,6 +3,8 @@
   "name": "latexdo-org",
   "main": "worker/index.ts",
   "compatibility_date": "2026-08-11",
+  // The admin console reopens GitHub issues of crashes that came back.
+  "triggers": { "crons": ["*/30 * * * *"] },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

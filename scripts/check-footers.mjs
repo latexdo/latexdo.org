@@ -39,6 +39,8 @@ const footerPartial = join(root, "partials", "footer.html");
 const partials = new Set([headerPartial, footerPartial]);
 const htmlFiles = findHtmlFiles(root)
   .filter((file) => !partials.has(file))
+  // The admin console is an app behind a login, without the site's shell.
+  .filter((file) => file !== join(root, "admin", "index.html"))
   .sort();
 const errors = [];
 const headerPartialHtml = readFileSync(headerPartial, "utf8");

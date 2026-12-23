@@ -1,4 +1,7 @@
-interface WorkerEnv {
+import { handleAdmin, isAdminPath, runScheduledSync } from "./admin/index.ts";
+import type { AdminEnv } from "./admin/http.ts";
+
+interface WorkerEnv extends AdminEnv {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -134,6 +137,8 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    if (isAdminPath(url.pathname)) return handleAdmin(request, env);
+
     if (url.pathname === emailPath) return revealEmails(request, env);
 
     const installer = url.pathname.match(installerPattern);
@@ -195,5 +200,9 @@ export default {
       });
     }
     return response;
+  },
+
+  async scheduled(_event: unknown, env: WorkerEnv): Promise<void> {
+    await runScheduledSync(env);
   },
 };
