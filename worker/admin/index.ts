@@ -3,6 +3,7 @@
  * answers before requireAdmin has verified who is asking.
  *
  *   GET   /admin/api/overview                services, update feed, crash counts
+ *   GET   /admin/api/usage                   downloads and people using the app
  *   GET   /admin/api/problems                every crash problem
  *   GET   /admin/api/problems/:id            one problem, its samples and GitHub issue
  *   PATCH /admin/api/problems/:id            {status, fixedIn}: also closes or reopens the issue
@@ -15,12 +16,13 @@
 import { requireAdmin } from "./access.ts";
 import { GitHub, issueNumber } from "./github.ts";
 import { AdminError, errorText, type AdminEnv, type Fetch } from "./http.ts";
+import { readUsage, type UsageEnv } from "../usage.ts";
 import { fileIssue, linkIssue, reopenRegressions, Reports, triage } from "./problems.ts";
 
 interface Assets {
   fetch(request: Request): Promise<Response>;
 }
-export type ConsoleEnv = AdminEnv & { ASSETS: Assets };
+export type ConsoleEnv = AdminEnv & UsageEnv & { ASSETS: Assets };
 
 const securityHeaders: Record<string, string> = {
   "Cache-Control": "no-store",
@@ -105,6 +107,10 @@ async function api(request: Request, env: ConsoleEnv, url: URL, email: string, f
       part(reports.stats(30)),
     ]);
     return json({ email, githubConnected: github.configured, services, feed, stats });
+  }
+  if (route === "usage" && method === "GET") {
+    const [downloads, usage] = await Promise.all([part(github.downloads()), part(readUsage(env))]);
+    return json({ downloads, usage });
   }
   if (route === "problems" && method === "GET") return json(await reports.list());
   if (route === "github" && method === "GET") return json(await github.summary());

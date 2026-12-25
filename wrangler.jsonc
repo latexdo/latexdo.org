@@ -5,6 +5,9 @@
   "compatibility_date": "2026-08-11",
   // The admin console reopens GitHub issues of crashes that came back.
   "triggers": { "crons": ["*/30 * * * *"] },
+  // Counts downloads and use of the app for the admin console (worker/usage.ts).
+  "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "UsageCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UsageCounter"] }],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

@@ -11,5 +11,5 @@
     "erasableSyntaxOnly": true,
     "skipLibCheck": true
   },
-  "include": ["index.ts", "admin/**/*.ts"]
+  "include": ["index.ts", "usage.ts", "admin/**/*.ts"]
 }

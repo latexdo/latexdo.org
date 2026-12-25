@@ -250,6 +250,18 @@ function githubCard() {
     }, (error) => body.replaceChildren(muted(error.message)));
     return card("GitHub", body);
 }
+/** How many people have LatexDo, use it, and left. Fills in on its own, like GitHub. */
+function usageCard() {
+    const body = h("div", {}, muted("Loading…"));
+    void api("usage").then(({ downloads, usage }) => {
+        const counted = usage.data;
+        const people = counted?.people ?? null;
+        const later = usage.error ?? "Needs an app version that reports its last day of use";
+        const share = (part) => `${Math.round((part / people.total) * 100)}% of ${plural(people.total, "person", "people")}`;
+        body.replaceChildren(h("div", { class: "facts" }, fact("Downloads", downloads.data ? number(downloads.data.total) : "–", downloads.data ? "all versions, updates and robots included" : (downloads.error ?? "No answer.")), fact("Downloaded by people", counted ? number(counted.downloads.person) : "–", counted ? `in a browser, last 30 days; ${plural(counted.downloads.update, "app update")} not included` : later), fact("Used today", counted ? number(counted.computersToday) : "–", !counted ? later : counted.computersPerDay === null ? "computers, so far" : `computers so far; ${number(Math.round(counted.computersPerDay))} on an average day`), fact("Still using it", people ? number(people.active) : "–", people ? `${share(people.active)}, in the last 30 days` : later), fact("Stopped using it", people ? number(people.stopped) : "–", people ? `${share(people.stopped)}, not for 30 days` : later)), h("p", { class: "muted small" }, `${counted?.since ? `Counted since ${date(`${counted.since}T12:00:00Z`)}, except Downloads, which GitHub counts from the first release.` : "Counting starts with the first download or update check."} Computers behind one shared connection count as one.`));
+    }, (error) => body.replaceChildren(muted(error.message)));
+    return card("People using LatexDo", body);
+}
 const overviewPage = () => page({ title: "Home", about: "How LatexDo is doing, and what needs you." }, () => api("overview"), (overview) => {
     const { services, feed, stats, githubConnected } = overview;
     identify(overview);
@@ -263,6 +275,7 @@ const overviewPage = () => page({ title: "Home", about: "How LatexDo is doing, a
         h("section", { class: "card" }, h("h2", {}, "What needs you"), list.length
             ? h("ul", { class: "tasks" }, ...list.map(taskView))
             : h("div", { class: "notice is-good" }, h("p", {}, h("strong", {}, "All good. "), "Nothing needs you right now."))),
+        usageCard(),
         data &&
             h("div", { class: "facts" }, fact("Crash reports, 7 days", number(week), week === before ? "same as the week before" : `${number(Math.abs(week - before))} ${week > before ? "more" : "fewer"} than the week before`), fact("Need attention", number(data.issuesByStatus.open + data.issuesByStatus.regressed), `${number(data.issuesByStatus.regressed)} came back after a fix`), fact("People affected", number(data.totals.reporters), "sent at least one report, ever"), fact("Fixed", number(data.issuesByStatus.fixed), `${number(data.issuesByStatus.ignored)} ignored`)),
         data &&

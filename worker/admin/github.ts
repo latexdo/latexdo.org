@@ -40,6 +40,15 @@ interface RawIssue {
   pull_request?: unknown;
 }
 
+interface RawRelease {
+  tag_name: string;
+  name: string | null;
+  html_url: string;
+  published_at: string | null;
+  draft: boolean;
+  assets: Array<{ name: string; download_count: number }>;
+}
+
 const toIssue = (raw: RawIssue): GitHubIssue => ({
   number: raw.number,
   title: raw.title,
@@ -150,7 +159,7 @@ export class GitHub {
     return Boolean(this.env.GITHUB_APP_ID && this.env.GITHUB_APP_PRIVATE_KEY);
   }
 
-  private async send(method: string, path: string, token: string, body?: unknown): Promise<Response> {
+  private async send(method: string, path: string, token: string | null, body?: unknown): Promise<Response> {
     try {
       return await this.fetchImpl(`${api}${path}`, {
         method,
@@ -158,7 +167,7 @@ export class GitHub {
           accept: "application/vnd.github+json",
           "x-github-api-version": "2022-11-28",
           "user-agent": "latexdo-admin",
-          authorization: `Bearer ${token}`,
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
           ...(body === undefined ? {} : { "content-type": "application/json" }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -299,16 +308,16 @@ export class GitHub {
   // --- Overview and reports ---
 
   private async releases(): Promise<GitHubSummary["releases"]> {
-    const raw = await this.call<
-      Array<{
-        tag_name: string;
-        name: string | null;
-        html_url: string;
-        published_at: string | null;
-        draft: boolean;
-        assets: Array<{ name: string; download_count: number }>;
-      }>
-    >("GET", `/repos/${repository}/releases?per_page=30`);
+    const raw: RawRelease[] = [];
+    for (let page = 1; page <= 10; page += 1) {
+      const path = `/repos/${repository}/releases?per_page=100&page=${page}`;
+      // Releases are public, so download counts do not wait for the App's key.
+      const batch = this.configured
+        ? await this.call<RawRelease[]>("GET", path)
+        : await this.read<RawRelease[]>(await this.send("GET", path, null));
+      raw.push(...batch);
+      if (batch.length < 100) break;
+    }
     return raw
       .filter((release) => !release.draft && release.published_at)
       .map((release) => ({
@@ -320,6 +329,12 @@ export class GitHub {
           .filter((asset) => /\.(?:dmg|pkg|exe|msi|appimage|deb|rpm)$/i.test(asset.name))
           .reduce((sum, asset) => sum + asset.download_count, 0),
       }));
+  }
+
+  /** Installer downloads of every release, as GitHub counts them: updates and robots too. */
+  async downloads(): Promise<{ total: number; releases: number }> {
+    const releases = await this.releases();
+    return { total: releases.reduce((sum, release) => sum + release.downloads, 0), releases: releases.length };
   }
 
   async summary(): Promise<GitHubSummary> {

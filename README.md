@@ -82,6 +82,12 @@ login check are `worker/admin/`. It fits in Cloudflare's free plan.
   30 minutes. An issue closed on GitHub is pointed out, not copied: only you know
   which version has the fix.
 
+- **People using LatexDo** (`worker/usage.ts`) counts installer downloads and
+  the app's update checks in a Durable Object. Only daily totals are kept.
+  "Still using it" and "Stopped using it" need the app to send
+  `X-LatexDo-Last-Used: never` or `YYYY-MM-DD` (its previous day of use, UTC) with
+  its first successful request to `/updates/latest.json` each UTC day.
+
 Setup (once). Until all of it is done, `/admin/` answers 503 and shows nothing.
 
 1. Cloudflare dashboard → Zero Trust → Access → Applications: add a self-hosted

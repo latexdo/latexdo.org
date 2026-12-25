@@ -88,7 +88,8 @@ export function world() {
       state.validToken = `token-${state.tokensIssued}`;
       return reply(201, { token: state.validToken, expires_at: new Date(Date.now() + 3_600_000).toISOString() });
     }
-    if (headers.authorization !== `Bearer ${state.validToken}`) return reply(401, { message: "Bad credentials" });
+    const isPublic = path === "/repos/latexdo/latexdo-desktop/releases" && !headers.authorization;
+    if (!isPublic && headers.authorization !== `Bearer ${state.validToken}`) return reply(401, { message: "Bad credentials" });
     if (state.failGitHubWrites && method !== "GET") return reply(403, { message: "Resource not accessible by integration" });
     const repo = path.replace("/repos/latexdo/latexdo-desktop", "");
     if (repo === "/labels" && method === "POST") return state.labels.includes(body.name) ? reply(422, { message: "exists" }) : (state.labels.push(body.name), reply(201, {}));

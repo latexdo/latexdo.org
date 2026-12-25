@@ -1,7 +1,10 @@
 import { handleAdmin, isAdminPath, runScheduledSync } from "./admin/index.ts";
 import type { AdminEnv } from "./admin/http.ts";
+import { countDownload, countUpdateCheck, readUsage, type UsageEnv } from "./usage.ts";
 
-interface WorkerEnv extends AdminEnv {
+export { UsageCounter } from "./usage.ts";
+
+interface WorkerEnv extends AdminEnv, UsageEnv {
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -22,6 +25,8 @@ const installerReleaseBase = "https://github.com/latexdo/latexdo-desktop/release
 const releasePagePattern = /^\/downloads\/v\d+\.\d+\.\d+[A-Za-z0-9.-]*\/(?:index\.html)?$/;
 // Feeds, checksums and source files are for the app and readers, not search results.
 const dataFilePattern = /\.(?:json|txt|md|pem|ts|tsx|mjs|csv)$/;
+// The app reads this feed on every update check.
+const updateFeedPath = "/updates/latest.json";
 const canonicalHost = "latexdo.org";
 // Email addresses are never in the pages. A visitor who passes a Cloudflare
 // Turnstile check gets them from this endpoint, so scrapers cannot collect them.
@@ -113,7 +118,11 @@ function withFeedHeaders(response: Response): Response {
 }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: WorkerEnv,
+    context: { waitUntil(work: Promise<unknown>): void },
+  ): Promise<Response> {
     const url = new URL(request.url);
     const forwardedProto = request.headers.get("x-forwarded-proto");
     const cfVisitor = request.headers.get("cf-visitor") ?? "";
@@ -144,6 +153,7 @@ export default {
     const installer = url.pathname.match(installerPattern);
     if (installer && (request.method === "GET" || request.method === "HEAD")) {
       const [, release, filename] = installer;
+      context.waitUntil(countDownload(request, env));
       return Response.redirect(`${installerReleaseBase}/${release}/${filename}`, 302);
     }
 
@@ -153,6 +163,7 @@ export default {
       }
 
       if (request.method === "GET" || request.method === "HEAD") {
+        if (url.pathname === updateFeedPath) context.waitUntil(countUpdateCheck(request, env));
         return withFeedHeaders(await env.ASSETS.fetch(request));
       }
     }
@@ -203,6 +214,10 @@ export default {
   },
 
   async scheduled(_event: unknown, env: WorkerEnv): Promise<void> {
-    await runScheduledSync(env);
+    // Reading also deletes yesterday's address hashes.
+    await Promise.all([
+      runScheduledSync(env),
+      readUsage(env).catch((error: unknown) => console.error("[usage]", error)),
+    ]);
   },
 };
