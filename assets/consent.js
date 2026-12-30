@@ -1,8 +1,12 @@
-// Analytics consent. No Google script is requested, and no analytics cookie is
-// set, until the visitor accepts. Refusing is one click, the same as accepting,
+// Measurement consent: site analytics and Google Ads conversion counting. No
+// Google script is requested, and no measurement cookie is set, until the
+// visitor accepts. Refusing is one click, the same as accepting,
 // and the choice can be changed at any time from the footer.
 const analyticsId = "G-VZK1FHVL4C";
-const storageKey = "latexdo-analytics-consent";
+// Renamed when ad measurement was added: an earlier answer covered analytics
+// only, so those visitors are asked again.
+const storageKey = "latexdo-measurement-consent";
+const previousStorageKey = "latexdo-analytics-consent";
 // The question is asked again after six months, whichever answer was given.
 const choiceLifetime = 1000 * 60 * 60 * 24 * 182;
 // Analytics cookies never outlive thirteen months.
@@ -38,8 +42,21 @@ function gtag(..._parameters) {
     // eslint-disable-next-line prefer-rest-params
     dataLayer.push(arguments);
 }
+// Tells Google what the visitor agreed to. Ad personalization is never granted.
+function sendConsent(command, choice) {
+    gtag("consent", command, {
+        analytics_storage: choice,
+        ad_storage: choice,
+        ad_user_data: choice,
+        ad_personalization: "denied",
+    });
+}
 function loadAnalytics() {
     analyticsWindow[`ga-disable-${analyticsId}`] = false;
+    // Consent has to be queued before the tag is configured.
+    if (!analyticsLoaded)
+        sendConsent("default", "denied");
+    sendConsent("update", "granted");
     if (analyticsLoaded)
         return;
     analyticsLoaded = true;
@@ -66,6 +83,8 @@ function trackDownload(link) {
     gtag("event", "app_download", { file_name: match[1], platform: match[2] });
 }
 function removeAnalytics() {
+    if (analyticsLoaded)
+        sendConsent("update", "denied");
     analyticsWindow[`ga-disable-${analyticsId}`] = true;
     const hostParts = window.location.hostname.split(".");
     const domains = ["", window.location.hostname];
@@ -73,7 +92,7 @@ function removeAnalytics() {
         domains.push(`.${hostParts.slice(-2).join(".")}`);
     for (const cookie of document.cookie.split(";")) {
         const name = cookie.split("=")[0]?.trim();
-        if (!name || !/^_ga/.test(name))
+        if (!name || !/^_(ga|gcl)/.test(name))
             continue;
         for (const domain of domains) {
             document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
@@ -120,9 +139,10 @@ function openBanner() {
     banner.innerHTML = `
     <h2>Can we count your visit?</h2>
     <p>
-      With your agreement, we use Google Analytics to see which pages are useful.
-      It sets cookies and sends usage data to Google. If you refuse, nothing is
-      loaded and the site works exactly the same.
+      With your agreement, we use Google Analytics and Google Ads to see which
+      pages are useful and whether our ads lead to visits and downloads. This sets
+      cookies and sends usage data to Google. Ads are not personalized. If you
+      refuse, nothing is loaded and the site works exactly the same.
       <a href="/privacy#cookies">Privacy policy</a>
     </p>
     <div class="consent-actions">
@@ -149,6 +169,12 @@ export function initConsent() {
         if (link)
             trackDownload(link);
     });
+    try {
+        localStorage.removeItem(previousStorageKey);
+    }
+    catch {
+        // Storage is unavailable, so there is no earlier answer to clear.
+    }
     const choice = readChoice();
     if (choice === "granted") {
         loadAnalytics();
