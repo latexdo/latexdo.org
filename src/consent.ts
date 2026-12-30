@@ -42,17 +42,18 @@ function writeChoice(choice: Choice): void {
   }
 }
 
+// gtag.js expects the raw arguments object, not an array.
+function gtag(..._parameters: unknown[]): void {
+  const dataLayer = (analyticsWindow.dataLayer = analyticsWindow.dataLayer ?? []);
+  // eslint-disable-next-line prefer-rest-params
+  dataLayer.push(arguments);
+}
+
 function loadAnalytics(): void {
   analyticsWindow[`ga-disable-${analyticsId}`] = false;
   if (analyticsLoaded) return;
   analyticsLoaded = true;
 
-  const dataLayer = (analyticsWindow.dataLayer = analyticsWindow.dataLayer ?? []);
-  // gtag.js expects the raw arguments object, not an array.
-  function gtag(..._parameters: unknown[]): void {
-    // eslint-disable-next-line prefer-rest-params
-    dataLayer.push(arguments);
-  }
   gtag("js", new Date());
   gtag("config", analyticsId, {
     cookie_expires: cookieLifetimeSeconds,
@@ -65,6 +66,16 @@ function loadAnalytics(): void {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsId}`;
   document.head.append(script);
+}
+
+const installerPattern = /\/(LatexDo-(macos|windows|linux)-[^/]+\.(?:dmg|exe|AppImage))$/;
+
+// Counts a click on an installer, only for visitors who accepted analytics.
+function trackDownload(link: HTMLAnchorElement): void {
+  if (!analyticsLoaded || analyticsWindow[`ga-disable-${analyticsId}`]) return;
+  const match = installerPattern.exec(link.pathname);
+  if (!match) return;
+  gtag("event", "app_download", { file_name: match[1], platform: match[2] });
 }
 
 function removeAnalytics(): void {
@@ -146,6 +157,11 @@ export function initConsent(): void {
     if (!(event.target as Element).closest?.("[data-consent-open]")) return;
     event.preventDefault();
     openBanner();
+  });
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest?.<HTMLAnchorElement>("a[href]");
+    if (link) trackDownload(link);
   });
 
   const choice = readChoice();
