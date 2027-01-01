@@ -2886,16 +2886,14 @@ h3 {
 }
 
 .donations-community a,
-.donations-impact a,
-.expenses-page a {
+.donations-impact a {
   color: var(--blue-strong);
   font-weight: 820;
   text-decoration: none;
 }
 
 .donations-community a:hover,
-.donations-impact a:hover,
-.expenses-page a:hover {
+.donations-impact a:hover {
   text-decoration: underline;
 }
 
@@ -2954,75 +2952,6 @@ h3 {
 .status-list strong {
   display: block;
   margin-bottom: 4px;
-}
-
-.expenses-panel {
-  padding-bottom: 58px;
-  border-bottom: 1px solid var(--hairline);
-  margin-bottom: 58px;
-}
-
-.expenses-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 12px 34px rgb(17 19 24 / 7%);
-}
-
-.expenses-table {
-  width: 100%;
-  min-width: 720px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 14px;
-}
-
-.expenses-table th,
-.expenses-table td {
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--hairline);
-  text-align: left;
-  vertical-align: top;
-}
-
-.expenses-table th {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 860;
-  text-transform: uppercase;
-}
-
-.expenses-table td:nth-child(3),
-.expenses-table tfoot td:first-of-type {
-  color: var(--ink);
-  font-weight: 860;
-  white-space: nowrap;
-}
-
-.expenses-table tbody tr:last-child td {
-  border-bottom: 1px solid var(--border);
-}
-
-.expenses-table tfoot th,
-.expenses-table tfoot td {
-  background: #f8fbff;
-  border-bottom: 0;
-}
-
-.expenses-loading,
-.expenses-note {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.expenses-loading {
-  margin: 0;
-  padding: 18px;
-}
-
-.expenses-note {
-  margin: 16px 0 0;
 }
 
 .about-page {
@@ -5087,7 +5016,6 @@ h3 {
 .legal-facts div,
 .platform-download-card,
 .compare-table-wrap,
-.expenses-table-wrap,
 .donations-compare,
 .org-card,
 .volunteer-card {

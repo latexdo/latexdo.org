@@ -1,3 +1,6 @@
+/donations/expenses /donations/ 301
+/donations/expenses/ /donations/ 301
+/donations/expenses/* /donations/ 301
 /legal-notice /about/ 301
 /legal-notice/ /about/ 301
 /association /about/ 301

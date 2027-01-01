@@ -33,13 +33,6 @@ function escapeHtml(value) {
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
 }
-function formatEur(value) {
-    return new Intl.NumberFormat(undefined, {
-        style: "currency",
-        currency: "EUR",
-        maximumFractionDigits: 0,
-    }).format(value);
-}
 const platformIcons = {
     macos: `<svg class="platform-logo" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M16.64 12.08c-.03-2.32 1.9-3.45 1.99-3.5-1.09-1.6-2.79-1.82-3.37-1.84-1.42-.15-2.8.85-3.52.85-.74 0-1.86-.83-3.06-.8-1.56.02-3.02.93-3.82 2.35-1.65 2.86-.42 7.06 1.16 9.37.79 1.13 1.71 2.39 2.92 2.35 1.18-.05 1.62-.75 3.04-.75 1.41 0 1.82.75 3.06.72 1.27-.02 2.06-1.14 2.82-2.28.91-1.3 1.27-2.58 1.29-2.65-.03-.01-2.49-.96-2.52-3.82ZM14.34 5.24c.64-.79 1.07-1.86.95-2.94-.92.04-2.07.63-2.74 1.39-.59.67-1.12 1.78-.98 2.81 1.04.08 2.1-.52 2.77-1.26Z" />
@@ -953,111 +946,6 @@ function initDevMode() {
     sync();
     toggle.addEventListener("change", sync);
 }
-function parseCsv(text) {
-    const rows = [];
-    let row = [];
-    let value = "";
-    let quoted = false;
-    for (let index = 0; index < text.length; index += 1) {
-        const char = text[index];
-        const next = text[index + 1];
-        if (char === '"' && quoted && next === '"') {
-            value += '"';
-            index += 1;
-            continue;
-        }
-        if (char === '"') {
-            quoted = !quoted;
-            continue;
-        }
-        if (char === "," && !quoted) {
-            row.push(value.trim());
-            value = "";
-            continue;
-        }
-        if ((char === "\n" || char === "\r") && !quoted) {
-            if (char === "\r" && next === "\n")
-                index += 1;
-            row.push(value.trim());
-            if (row.some(Boolean))
-                rows.push(row);
-            row = [];
-            value = "";
-            continue;
-        }
-        value += char;
-    }
-    row.push(value.trim());
-    if (row.some(Boolean))
-        rows.push(row);
-    return rows;
-}
-function parseExpenseRows(text) {
-    const rows = parseCsv(text);
-    const headers = rows.shift()?.map((header) => header.toLowerCase()) ?? [];
-    const categoryIndex = headers.indexOf("category");
-    const itemIndex = headers.indexOf("line item");
-    const monthlyIndex = headers.indexOf("monthly eur");
-    const whyIndex = headers.indexOf("why");
-    return rows
-        .map((row) => ({
-        category: row[categoryIndex] || "Other",
-        item: row[itemIndex] || "Expense",
-        monthlyEur: Number(row[monthlyIndex] || 0),
-        why: row[whyIndex] || "",
-    }))
-        .filter((row) => Number.isFinite(row.monthlyEur));
-}
-function renderExpensesTable(container, rows) {
-    const total = rows.reduce((sum, row) => sum + row.monthlyEur, 0);
-    container.innerHTML = `<table class="expenses-table">
-      <thead>
-        <tr>
-          <th>Category</th>
-          <th>Line item</th>
-          <th>Monthly EUR</th>
-          <th>Why</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows
-        .map((row) => `<tr>
-              <td>${escapeHtml(row.category)}</td>
-              <td>${escapeHtml(row.item)}</td>
-              <td>${escapeHtml(formatEur(row.monthlyEur))}</td>
-              <td>${escapeHtml(row.why)}</td>
-            </tr>`)
-        .join("")}
-      </tbody>
-      <tfoot>
-        <tr>
-          <th colspan="2">Estimated monthly total</th>
-          <td>${escapeHtml(formatEur(total))}</td>
-          <td aria-hidden="true"></td>
-        </tr>
-      </tfoot>
-    </table>`;
-}
-async function initExpensesTable() {
-    const container = query("[data-expenses-table]");
-    if (!container)
-        return;
-    const source = container.dataset.expensesSrc || "expenses.csv";
-    try {
-        const response = await fetch(source, { cache: "no-store" });
-        if (!response.ok)
-            throw new Error(`Expenses returned ${response.status}`);
-        const rows = parseExpenseRows(await response.text());
-        if (!rows.length)
-            throw new Error("No expenses");
-        renderExpensesTable(container, rows);
-    }
-    catch {
-        container.innerHTML = `<p class="expenses-loading">
-      Expenses could not load. Open <a href="${escapeHtml(source)}">expenses.csv</a> directly.
-    </p>`;
-    }
-}
 function initCopyCommands() {
     const buttons = queryAll(".copy-btn");
     buttons.forEach((btn) => {
@@ -1397,7 +1285,6 @@ function init() {
     void initDownloads();
     void initDownloadPlatformLimits();
     void initReleaseSwitcher();
-    void initExpensesTable();
     initCopyCommands();
     initTheme();
     void initFooter();

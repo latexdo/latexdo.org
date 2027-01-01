@@ -821,48 +821,10 @@ main.lx :is(a, button, summary):focus-visible {
   width: 24%;
 }
 
-/* Expenses table rendered by site.js into [data-expenses-table]. */
-.lx-data .expenses-table {
-  width: 100%;
-  min-width: 640px;
-  border-collapse: collapse;
-  font-size: 16px;
-  text-align: left;
-}
-
-.lx-data .expenses-table th,
-.lx-data .expenses-table td {
-  padding: 16px 22px;
-  border-top: 1px solid var(--lx-line);
-  vertical-align: top;
-}
-
-.lx-data .expenses-table thead th {
-  border-top: 0;
-  color: var(--lx-soft);
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.lx-data .expenses-table td:nth-child(3) {
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.lx-data .expenses-table td:nth-child(4) {
-  color: var(--lx-soft);
-}
-
-.lx-data .expenses-table tfoot :is(th, td) {
+td) {
   border-top: 2px solid var(--lx-ink);
   font-size: 17px;
   font-weight: 700;
-}
-
-.lx-data .expenses-loading {
-  padding: 22px;
-  color: var(--lx-soft);
 }
 
 /* FAQ */
@@ -1089,6 +1051,11 @@ button.email-reveal:disabled {
   font-size: 30px !important;
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+
+.lx-icon-tile .sponsor-item-price {
+  color: var(--lx-ink);
+  font-weight: 700;
 }
 
 .sponsor-price span {
