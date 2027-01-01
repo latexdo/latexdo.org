@@ -85,6 +85,12 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://latexdo.org/board/leuson-da-silva/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://latexdo.org/about/</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>yearly</changefreq>
